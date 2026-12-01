@@ -856,7 +856,7 @@
       <p>Loading the latest from LA County.</p>
     </div>
     <div class="status-foot">
-      <span>Live from LA County (County evacuation zones in Altadena). Checks again every 5 minutes. <strong>These are County evacuation zones, not Altagether captain zones.</strong></span>
+      <span><strong>Altadena only.</strong> This shows County evacuation zones in Altadena, updated every 5 minutes. Alerts for neighboring communities like Pasadena, Sierra Madre and La Cañada Flintridge don't appear here. For those, use Genasys Protect or the County map below. (These are County evacuation zones, not Altagether captain zones.)</span>
       <a class="button button-highlight button-small" href="https://protect.genasys.com" target="_blank" rel="noopener">Look up your address on Genasys Protect ↗</a>
     </div>
   </div>
@@ -1340,7 +1340,7 @@
 </dialog>
 
 <footer>
-  Put together by Altagether for Altadena neighbors. Information comes from the County of Los Angeles; Altagether doesn't make or check County data. In an emergency, call 911.
+  Put together by Altagether for Altadena neighbors. This page covers Altadena only. Information comes from the County of Los Angeles; Altagether doesn't make or check County data. In an emergency, call 911.
 </footer>
 
 <script>
@@ -1399,7 +1399,7 @@
         return shortZone(a.zone_id).localeCompare(shortZone(b.zone_id));
       });
       if (!list.length) return '';
-      var html = '<details><summary>Also active just outside Altadena (' + list.length + ')</summary><ul class="zone-list">';
+      var html = '<details><summary>Also active right next to Altadena (' + list.length + ')</summary><ul class="zone-list">';
       list.forEach(function (z) { html += chip(z, 'is-outside'); });
       return html + '</ul></details>';
     }
