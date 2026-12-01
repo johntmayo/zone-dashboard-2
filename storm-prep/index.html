@@ -624,8 +624,6 @@
   }
   .map-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
   .map-cover { display: none; }
-  .map-hint { margin: 8px 0 0; font-size: 14px; color: var(--text-secondary); }
-  .linklike { background: none; border: 0; padding: 0; font: inherit; color: var(--deep-space-blue); text-decoration: underline; cursor: pointer; font-weight: 700; }
   @media (max-width: 900px), (pointer: coarse) {
     .map-cover {
       display: flex;
@@ -885,7 +883,6 @@
         <span class="map-cover-label">Tap to use the map</span>
       </button>
     </div>
-    <p class="map-hint" id="map-hint" hidden>The map is active, so swiping on it moves the map. Done? <button type="button" class="linklike" id="map-lock">Lock the map</button> so you can scroll the page again.</p>
 
     <div class="legend" aria-label="What the colors mean on the County map">
       <span><span class="swatch" style="background:#e5c447"></span>Yellow area: Evacuation Warning</span>
@@ -1169,6 +1166,17 @@
         <h3>Phase III</h3>
         <p class="rain">Heavy rain</p>
         <p>Large, widespread mud and debris flows. Many streets blocked and unsafe. Many homes could be affected. Extreme caution below canyons.</p>
+      </div>
+    </div>
+    <div class="wide-note" style="margin-top:24px">
+      <div style="width:100%">
+        <h3>Is your street at risk?</h3>
+        <p style="margin-top:4px">The phases above describe how big a storm is expected to be. This County map shows which streets and areas in the burn area are at risk at each phase.</p>
+        <div class="button-row" style="margin-top:12px">
+          <a class="button button-primary" href="https://lacounty.maps.arcgis.com/apps/instant/sidebar/index.html?appid=4df45eac29214cbcb75e7b6d0c85e263&viewer=Post-Fire_Debris_Flow_Hazards_Map" target="_blank" rel="noopener">Mud and debris flow hazard map ↗</a>
+          <a class="button button-secondary" href="https://dpw.lacounty.gov/wrd/fire" target="_blank" rel="noopener">This storm's forecast phase ↗</a>
+        </div>
+        <p class="fine" style="margin-top:8px">Questions about a specific property? Call a Public Works engineer at <a href="tel:+18009330930" target="_blank" rel="noopener">(800) 933-0930</a>.</p>
       </div>
     </div>
     <p class="tip-line">The higher the phase, the more homes are at risk. Sheriff's evacuation warnings and orders are separate, and they're what tell you to get ready or to leave:</p>
@@ -1561,16 +1569,10 @@
   (function () {
     var frame = document.querySelector('.map-frame');
     var cover = document.getElementById('map-cover');
-    var hint = document.getElementById('map-hint');
-    var lock = document.getElementById('map-lock');
-    var coverOn = function () { return getComputedStyle(cover).display !== 'none' || frame.classList.contains('is-active'); };
-    function activate() { frame.classList.add('is-active'); if (coverOn()) hint.hidden = false; }
-    function deactivate() { frame.classList.remove('is-active'); hint.hidden = true; }
-    cover.addEventListener('click', activate);
-    lock.addEventListener('click', deactivate);
+    cover.addEventListener('click', function () { frame.classList.add('is-active'); });
     if ('IntersectionObserver' in window) {
       new IntersectionObserver(function (entries) {
-        entries.forEach(function (e) { if (!e.isIntersecting) deactivate(); });
+        entries.forEach(function (e) { if (!e.isIntersecting) frame.classList.remove('is-active'); });
       }).observe(frame);
     }
   })();
