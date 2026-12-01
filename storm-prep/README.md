@@ -12,8 +12,9 @@ pdfs/sandbagging-instructions.pdf    full County sandbagging instructions, linke
 ## Live "Right now" banner
 In the browser, the page calls LA County's public Genasys layer:
 `https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/Public_Emergency_Map_GENASYS_Alert_Warning_Area/FeatureServer/0/query`
-- Filter: `ActiveStat = 'Active' AND (IncidentNm = 'Eaton Fire' OR zone_id LIKE '%-ALD-%')`
-- It refreshes every 5 minutes. The banner is red when any zone is under an Evacuation Order, yellow for warnings only, green when nothing is active, and gray if the request fails. The gray state links to Genasys Protect.
+- Altadena filter: `ActiveStat = 'Active' AND zone_id LIKE '%-ALD-%'`. Only these zones set the color, headline, and the "leave now" / "be ready" line.
+- A second query lists other active zones that touch the box `-118.185,34.165,-118.10,34.23` (WGS84 envelope). They appear in a collapsed "Also active just outside Altadena" note and never change the banner color or headline.
+- It refreshes every 5 minutes. The banner is red when any Altadena zone is under an Evacuation Order, yellow for warnings only, green when nothing is active in Altadena, and gray if the Altadena request fails. The gray state links to Genasys Protect.
 - No API key is needed. After deploying, open the page and confirm the banner loads. ArcGIS Online normally allows cross-origin requests.
 
 ## Downloads

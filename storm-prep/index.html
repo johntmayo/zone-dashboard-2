@@ -243,6 +243,7 @@
   }
   .zone-list a.is-order { background: #d2463c; color: white; border-color: #a5322a; }
   .zone-list a.is-warning { background: #fbefc2; }
+  .zone-list a.is-outside { background: #ececec; color: var(--text-secondary); border-color: #bdbdbd; }
   .zone-list a:hover { transform: translateY(-1px); }
   .status details { margin-top: 14px; font-size: 15px; }
   .status summary { cursor: pointer; font-weight: 700; color: var(--deep-space-blue); padding: 10px 0; min-height: 44px; }
@@ -855,7 +856,7 @@
       <p>Loading the latest from LA County.</p>
     </div>
     <div class="status-foot">
-      <span>Live from LA County (Genasys evacuation zones in the Eaton Fire area). Checks again every 5 minutes. <strong>These are County evacuation zones, not Altagether captain zones.</strong></span>
+      <span>Live from LA County (County evacuation zones in Altadena). Checks again every 5 minutes. <strong>These are County evacuation zones, not Altagether captain zones.</strong></span>
       <a class="button button-highlight button-small" href="https://protect.genasys.com" target="_blank" rel="noopener">Look up your address on Genasys Protect ↗</a>
     </div>
   </div>
@@ -1343,11 +1344,14 @@
 </footer>
 
 <script>
-  /* ---------- Live evacuation status (Genasys zones, Eaton Fire area) ---------- */
+  /* ---------- Live evacuation status (County zones in Altadena) ---------- */
   (function () {
     var SERVICE = 'https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/Public_Emergency_Map_GENASYS_Alert_Warning_Area/FeatureServer/0/query';
-    var WHERE = "ActiveStat = 'Active' AND (IncidentNm = 'Eaton Fire' OR zone_id LIKE '%-ALD-%')";
+    var WHERE_ALD = "ActiveStat = 'Active' AND zone_id LIKE '%-ALD-%'";
+    var WHERE_OUTSIDE = "ActiveStat = 'Active' AND zone_id NOT LIKE '%-ALD-%'";
+    var OUTSIDE_BOX = '-118.185,34.165,-118.10,34.23';
     var REFRESH_MS = 5 * 60 * 1000;
+    var FIELDS = 'zone_id,AlertReason,AlertMessage,known_as,last_update,url';
 
     var box = document.getElementById('now');
     var titleEl = document.getElementById('status-title');
@@ -1362,6 +1366,7 @@
       });
     }
     function shortZone(id) { return String(id || '').replace(/^US-CA-XLA-/, ''); }
+    function isAltadena(id) { return /-ALD-/.test(id || ''); }
     function fmtTime(ms) {
       try {
         return new Date(ms).toLocaleString('en-US', {
@@ -1372,17 +1377,43 @@
     }
     function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
 
-    function render(features) {
-      var zones = features.map(function (f) { return f.attributes || {}; })
+    function zonesFrom(features) {
+      return (features || []).map(function (f) { return f.attributes || {}; })
         .filter(function (a) { return a.zone_id; });
+    }
 
+    function chip(z, cls) {
+      var href = z.url && /^https:\/\//.test(z.url) ? z.url : 'https://protect.genasys.com/zones/' + encodeURIComponent(z.zone_id);
+      var known = z.known_as && String(z.known_as).trim();
+      var label = shortZone(z.zone_id) + (known ? ' · ' + known : '');
+      return '<li><a class="' + cls + '" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + ' ↗</a></li>';
+    }
+
+    function outsideHtml(features) {
+      var seen = {};
+      var list = zonesFrom(features).filter(function (z) {
+        if (isAltadena(z.zone_id) || seen[z.zone_id]) return false;
+        seen[z.zone_id] = true;
+        return true;
+      }).sort(function (a, b) {
+        return shortZone(a.zone_id).localeCompare(shortZone(b.zone_id));
+      });
+      if (!list.length) return '';
+      var html = '<details><summary>Also active just outside Altadena (' + list.length + ')</summary><ul class="zone-list">';
+      list.forEach(function (z) { html += chip(z, 'is-outside'); });
+      return html + '</ul></details>';
+    }
+
+    function render(aldFeatures, outsideFeatures) {
+      var zones = zonesFrom(aldFeatures).filter(function (z) { return isAltadena(z.zone_id); });
       var checked = 'Checked ' + fmtTime(Date.now());
+      var nearby = outsideHtml(outsideFeatures);
 
       if (!zones.length) {
         box.setAttribute('data-level', 'clear');
-        titleEl.textContent = 'No active evacuation warnings or orders in the Altadena area';
+        titleEl.textContent = 'No County evacuation warnings or orders in Altadena right now.';
         asofEl.textContent = checked;
-        bodyEl.innerHTML = '<p>No County evacuation zone in the Eaton Fire area has an active warning or order right now. Conditions can change fast during a storm, so stay signed up for alerts.</p>';
+        bodyEl.innerHTML = '<p>No County evacuation zone in Altadena has an active warning or order right now. Conditions can change fast during a storm, so stay signed up for alerts.</p>' + nearby;
         return;
       }
 
@@ -1400,23 +1431,21 @@
       var hasOrder = !!groups['Evacuation Order'];
       box.setAttribute('data-level', hasOrder ? 'order' : 'warning');
 
-      var summary = reasons.map(function (r) { return groups[r].length + ' under ' + r; });
-      titleEl.textContent = 'County evacuation zones near Altadena: ' + summary.join(' · ');
+      var summary = reasons.map(function (r, i) {
+        var n = groups[r].length;
+        return (i === 0 ? plural(n, 'County evacuation zone') : String(n)) + ' under ' + r;
+      });
+      titleEl.textContent = 'Altadena: ' + summary.join(' · ');
       asofEl.textContent = (latest ? 'County update ' + fmtTime(latest) + ' · ' : '') + checked;
 
       var html = '';
       reasons.forEach(function (r) {
         var list = groups[r].slice().sort(function (a, b) {
-          var aA = /-ALD-/.test(a.zone_id) ? 0 : 1, bA = /-ALD-/.test(b.zone_id) ? 0 : 1;
-          return aA - bA || shortZone(a.zone_id).localeCompare(shortZone(b.zone_id));
+          return shortZone(a.zone_id).localeCompare(shortZone(b.zone_id));
         });
         var cls = r === 'Evacuation Order' ? 'is-order' : (r === 'Evacuation Warning' ? 'is-warning' : '');
         html += '<div class="zone-group"><h3>' + esc(r) + '</h3><ul class="zone-list">';
-        list.forEach(function (z) {
-          var href = z.url && /^https:\/\//.test(z.url) ? z.url : 'https://protect.genasys.com/zones/' + encodeURIComponent(z.zone_id);
-          var label = shortZone(z.zone_id) + (z.known_as && z.known_as.trim() ? ' · ' + z.known_as.trim() : '');
-          html += '<li><a class="' + cls + '" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + ' ↗</a></li>';
-        });
+        list.forEach(function (z) { html += chip(z, cls); });
         html += '</ul></div>';
       });
 
@@ -1436,7 +1465,7 @@
       } else {
         html = '<p><strong>Evacuation Warning means be ready to leave.</strong> If you need extra time, or have pets or medical needs, leave now.</p>' + html;
       }
-      bodyEl.innerHTML = html;
+      bodyEl.innerHTML = html + nearby;
     }
 
     function fail() {
@@ -1446,19 +1475,36 @@
       bodyEl.innerHTML = '<p>Look up your County evacuation zone on <a href="https://protect.genasys.com" target="_blank" rel="noopener">Genasys Protect</a>, or use the <a href="#map">County map</a> below.</p>';
     }
 
-    function load() {
-      var params = new URLSearchParams({
-        where: WHERE,
-        outFields: 'zone_id,AlertReason,AlertMessage,known_as,last_update,url,IncidentNm',
-        returnGeometry: 'false',
-        f: 'json'
-      });
-      fetch(SERVICE + '?' + params.toString(), { cache: 'no-store' })
+    function query(params) {
+      return fetch(SERVICE + '?' + new URLSearchParams(params).toString(), { cache: 'no-store' })
         .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
         .then(function (data) {
           if (!data || data.error || !Array.isArray(data.features)) throw new Error('bad data');
-          render(data.features);
-        })
+          return data.features;
+        });
+    }
+
+    function load() {
+      var ald = query({
+        where: WHERE_ALD,
+        outFields: FIELDS,
+        returnGeometry: 'false',
+        f: 'json'
+      });
+      // Nearby zones are optional. A failure here must not turn the banner gray.
+      var outside = query({
+        where: WHERE_OUTSIDE,
+        geometry: OUTSIDE_BOX,
+        geometryType: 'esriGeometryEnvelope',
+        inSR: '4326',
+        spatialRel: 'esriSpatialRelIntersects',
+        outFields: FIELDS,
+        returnGeometry: 'false',
+        f: 'json'
+      }).catch(function () { return []; });
+
+      Promise.all([ald, outside])
+        .then(function (results) { render(results[0], results[1]); })
         .catch(fail);
     }
 
