@@ -5,6 +5,8 @@ const assert = require('node:assert/strict');
 
 const {
   normalizeZoneKey,
+  normalizeSheetId,
+  matchesZone,
   normalizeDateInput,
   normalizeMultiline,
   buildZoneNameIndex,
@@ -107,7 +109,7 @@ test('buildRowValues: writes by header name and keeps extra columns', () => {
     lastUpdatedOn: '2026-02-02'
   }, ISSUE_FIELD_ALIASES);
   assert.deepEqual(values, ['Zone 12', 'new', 'keep me', 'b@x.com', '2026-02-02']);
-  assert.equal(ISSUE_HEADERS.length, 4);
+  assert.equal(ISSUE_HEADERS.length, 5);
 });
 
 test('mapEventRow: reads the default Events headers and normalizes sheet-formatted dates', () => {
@@ -141,4 +143,46 @@ test('sortEvents: approximate dates sort by period start, after exact dates in t
     { event: 'Undated', date: '' }
   ]);
   assert.deepEqual(sorted.map((e) => e.event), ['May 2026', 'Spring 2026', 'Aug 1 2024', 'Aug 2024', 'Year 2024', 'Undated']);
+});
+
+test('normalizeSheetId: trims, extracts from a URL, preserves case, leaves bare ids', () => {
+  assert.equal(normalizeSheetId('  S1_aB-cD  '), 'S1_aB-cD');
+  assert.equal(normalizeSheetId('https://docs.google.com/spreadsheets/d/S1_aB-cD/edit#gid=0'), 'S1_aB-cD');
+  assert.equal(normalizeSheetId(''), '');
+  assert.equal(normalizeSheetId(null), '');
+});
+
+test('matchesZone: Sheet ID wins; a rename keeps the match; zone name is the fallback', () => {
+  // Backfilled row + target: match by sheet id even when the zone name drifted.
+  assert.equal(matchesZone({ sheetId: 'S1', zone: 'Zone 12' }, { sheetId: 'S1', zone: 'Zone 12 (renamed)' }), true);
+  // Same zone name but different sheet id: not the same zone.
+  assert.equal(matchesZone({ sheetId: 'S2', zone: 'Zone 12' }, { sheetId: 'S1', zone: 'Zone 12' }), false);
+  // Row not yet backfilled (no sheet id): fall back to the zone name.
+  assert.equal(matchesZone({ sheetId: '', zone: 'zone-12' }, { sheetId: 'S1', zone: 'Zone 12' }), true);
+  assert.equal(matchesZone({ sheetId: '', zone: 'Zone 4' }, { sheetId: 'S1', zone: 'Zone 12' }), false);
+  // Target without a sheet id also falls back to the name.
+  assert.equal(matchesZone({ sheetId: 'S1', zone: 'Zone 12' }, { sheetId: '', zone: 'Zone 12' }), true);
+});
+
+test('headers: both tabs carry a Sheet ID column appended last', () => {
+  assert.equal(EVENT_HEADERS[EVENT_HEADERS.length - 1], 'Sheet ID');
+  assert.equal(ISSUE_HEADERS[ISSUE_HEADERS.length - 1], 'Sheet ID');
+  // Existing columns keep their leading positions so admins' reading is undisturbed.
+  assert.equal(EVENT_HEADERS[0], 'ID');
+  assert.equal(EVENT_HEADERS[1], 'Zone');
+});
+
+test('mapEventRow + buildRowValues: round-trip the Sheet ID by header name', () => {
+  const row = ['evt_1', 'Zone 12', 'Block party', '2026-03-14', 'notes', 'a@x.com', '2026-03-01', '', '', 'SHEET_123'];
+  const item = mapEventRow(EVENT_HEADERS, row, 2);
+  assert.equal(item.sheetId, 'SHEET_123');
+  assert.equal(item.zone, 'Zone 12');
+
+  // A legacy row with no Sheet ID cell reads as blank, and a write backfills it.
+  const legacy = ['evt_2', 'Zone 12', 'Picnic', '2026-04-01', '', 'a@x.com', '2026-03-01', '', ''];
+  assert.equal(mapEventRow(EVENT_HEADERS, legacy, 3).sheetId, '');
+  const filled = buildRowValues(EVENT_HEADERS, legacy, { sheetId: 'SHEET_123', zone: 'Zone 12 (new name)' }, EVENT_FIELD_ALIASES);
+  assert.equal(filled[EVENT_HEADERS.length - 1], 'SHEET_123');
+  assert.equal(filled[1], 'Zone 12 (new name)');
+  assert.equal(filled[0], 'evt_2'); // untouched
 });

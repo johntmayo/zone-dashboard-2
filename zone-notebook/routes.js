@@ -31,11 +31,15 @@ const DEFAULT_NC_DIRECTORY_SHEET_ID = '1E77qmT4eGtyokaDvD2wlK3q2NeMcS4itmkbYp6Rz
 const TAB_CACHE_TTL_MS = 15 * 1000;
 const DIRECTORY_CACHE_TTL_MS = 5 * 60 * 1000;
 
-const EVENT_HEADERS = ['ID', 'Zone', 'Event', 'Date', 'Notes', 'Added By', 'Added On', 'Last Edited By', 'Last Edited On'];
-const ISSUE_HEADERS = ['Zone', 'Issues', 'Last Updated By', 'Last Updated On'];
+// 'Sheet ID' is appended last so existing sheets can gain the column without
+// shifting any column captains or admins already read. Reads and writes key off
+// the header name, not its position (see EVENT_FIELD_ALIASES / buildRowValues).
+const EVENT_HEADERS = ['ID', 'Zone', 'Event', 'Date', 'Notes', 'Added By', 'Added On', 'Last Edited By', 'Last Edited On', 'Sheet ID'];
+const ISSUE_HEADERS = ['Zone', 'Issues', 'Last Updated By', 'Last Updated On', 'Sheet ID'];
 
 const EVENT_FIELD_ALIASES = {
   id: ['id', 'eventid'],
+  sheetId: ['sheetid', 'zonesheetid', 'spreadsheetid'],
   zone: ['zone', 'zonename'],
   event: ['event', 'eventname', 'title'],
   date: ['date', 'eventdate', 'when'],
@@ -47,6 +51,7 @@ const EVENT_FIELD_ALIASES = {
 };
 
 const ISSUE_FIELD_ALIASES = {
+  sheetId: ['sheetid', 'zonesheetid', 'spreadsheetid'],
   zone: ['zone', 'zonename'],
   issues: ['issues', 'zoneissues'],
   lastUpdatedBy: ['lastupdatedby', 'updatedby'],
@@ -108,6 +113,25 @@ function normalizeMultiline(value) {
 // "Zone 12", "zone-12", "12" all compare equal.
 function normalizeZoneKey(value) {
   return String(value || '').toLowerCase().replace(/\bzone\b/g, '').replace(/[^a-z0-9]/g, '');
+}
+
+// The zone's spreadsheet id, tolerant of a full URL pasted into the cell. Sheet
+// ids are case-sensitive, so this trims and extracts but never lowercases.
+function normalizeSheetId(value) {
+  const clean = String(value || '').trim();
+  if (!clean) return '';
+  const match = clean.match(/\/spreadsheets\/d\/([a-zA-Z0-9-_]+)/);
+  return match ? match[1] : clean;
+}
+
+// Does a sheet row belong to the caller's zone? The Sheet ID wins when both the
+// row and the target have one, so a zone rename never orphans its rows. Rows not
+// yet backfilled (no Sheet ID) fall back to matching the human-readable zone name.
+function matchesZone(item, target) {
+  const itemSheetId = normalizeSheetId(item && item.sheetId);
+  const targetSheetId = normalizeSheetId(target && target.sheetId);
+  if (itemSheetId && targetSheetId) return itemSheetId === targetSheetId;
+  return normalizeZoneKey(item && item.zone) === normalizeZoneKey(target && target.zone);
 }
 
 function columnLetter(index) {
@@ -303,6 +327,7 @@ function mapEventRow(headers, rowValues, rowNumber) {
   return {
     rowNumber,
     id: normalizeText(cellFor(headers, rowValues, EVENT_FIELD_ALIASES.id)),
+    sheetId: normalizeSheetId(cellFor(headers, rowValues, EVENT_FIELD_ALIASES.sheetId)),
     zone: normalizeText(cellFor(headers, rowValues, EVENT_FIELD_ALIASES.zone)),
     event: normalizeText(cellFor(headers, rowValues, EVENT_FIELD_ALIASES.event)),
     date: normalizedDate == null ? normalizeText(rawDate) : normalizedDate,
@@ -317,6 +342,7 @@ function mapEventRow(headers, rowValues, rowNumber) {
 function mapIssueRow(headers, rowValues, rowNumber) {
   return {
     rowNumber,
+    sheetId: normalizeSheetId(cellFor(headers, rowValues, ISSUE_FIELD_ALIASES.sheetId)),
     zone: normalizeText(cellFor(headers, rowValues, ISSUE_FIELD_ALIASES.zone)),
     issues: normalizeMultiline(cellFor(headers, rowValues, ISSUE_FIELD_ALIASES.issues)),
     lastUpdatedBy: normalizeText(cellFor(headers, rowValues, ISSUE_FIELD_ALIASES.lastUpdatedBy)),
@@ -555,11 +581,14 @@ function createZoneNotebook(deps) {
     return next();
   }
 
+  // Returns { zone, sheetId } for the zone the caller may read/write, or null
+  // (after sending the error response). sheetId is the zone's spreadsheet id and
+  // the durable key rows are filed under; zone is the current readable name.
   async function resolveZone(req, res) {
-    const sheetId = String((req.body && req.body.sheetId) || (req.query && req.query.sheetId) || '').trim();
+    const sheetId = normalizeSheetId((req.body && req.body.sheetId) || (req.query && req.query.sheetId) || '');
     if (!sheetId) {
       res.status(400).json({ error: 'sheet_required', message: 'Open your zone first.' });
-      return '';
+      return null;
     }
     const roles = typeof collectAccessRoles === 'function' ? collectAccessRoles(req.accessRows) : [];
     const usersMap = await readUsersMap();
@@ -572,9 +601,9 @@ function createZoneNotebook(deps) {
     });
     if (!zone) {
       res.status(403).json({ error: 'not_zone_captain', message: 'You can only edit notes for zones you captain.' });
-      return '';
+      return null;
     }
-    return zone;
+    return { zone, sheetId };
   }
 
   function sheetError(res, err, fallbackMessage) {
@@ -587,8 +616,7 @@ function createZoneNotebook(deps) {
     return !!a && String(a).trim().toLowerCase() === String(b || '').trim().toLowerCase();
   }
 
-  async function readZone(sheets, config, zone, { forceRefresh = false, callerEmail = '' } = {}) {
-    const zoneKey = normalizeZoneKey(zone);
+  async function readZone(sheets, config, target, { forceRefresh = false, callerEmail = '' } = {}) {
     const [eventsTab, issuesTab, names] = await Promise.all([
       loadTab(sheets, config, config.eventsTab, { forceRefresh }),
       loadTab(sheets, config, config.issuesTab, { forceRefresh }),
@@ -596,12 +624,12 @@ function createZoneNotebook(deps) {
     ]);
     const events = eventsTab.rows
       .map((row, i) => mapEventRow(eventsTab.headers, row, i + 2))
-      .filter((item) => item.id && item.event && normalizeZoneKey(item.zone) === zoneKey);
+      .filter((item) => item.id && item.event && matchesZone(item, target));
     const issueRow = issuesTab.rows
       .map((row, i) => mapIssueRow(issuesTab.headers, row, i + 2))
-      .find((item) => normalizeZoneKey(item.zone) === zoneKey);
+      .find((item) => matchesZone(item, target));
     return {
-      zone,
+      zone: target.zone,
       issues: {
         text: issueRow ? issueRow.issues : '',
         lastUpdatedBy: issueRow ? displayName(names, issueRow.lastUpdatedBy) : '',
@@ -623,12 +651,12 @@ function createZoneNotebook(deps) {
     return { event, date, notes };
   }
 
-  async function findEvent(sheets, config, zone, id) {
+  async function findEvent(sheets, config, target, id) {
     const loaded = await loadTab(sheets, config, config.eventsTab, { forceRefresh: true });
     const item = loaded.rows
       .map((row, i) => ({ mapped: mapEventRow(loaded.headers, row, i + 2), raw: row }))
       .find((entry) => entry.mapped.id === id);
-    if (!item || normalizeZoneKey(item.mapped.zone) !== normalizeZoneKey(zone)) return { loaded, item: null };
+    if (!item || !matchesZone(item.mapped, target)) return { loaded, item: null };
     return { loaded, item };
   }
 
@@ -637,11 +665,11 @@ function createZoneNotebook(deps) {
       res.set('Cache-Control', 'no-store');
       try {
         const config = getZoneNotebookConfig();
-        const zone = await resolveZone(req, res);
-        if (!zone) return;
+        const target = await resolveZone(req, res);
+        if (!target) return;
         const sheets = await getSheetsClient();
         const [data, usersMap, names] = await Promise.all([
-          readZone(sheets, config, zone, { callerEmail: req.authUser.email }),
+          readZone(sheets, config, target, { callerEmail: req.authUser.email }),
           readUsersMap(),
           loadDirectoryNames(sheets, config)
         ]);
@@ -661,8 +689,9 @@ function createZoneNotebook(deps) {
     app.put('/api/zone-notebook/issues', requireCaptain, async (req, res) => {
       try {
         const config = getZoneNotebookConfig();
-        const zone = await resolveZone(req, res);
-        if (!zone) return;
+        const target = await resolveZone(req, res);
+        if (!target) return;
+        const { zone } = target;
         const issues = normalizeMultiline(req.body && req.body.issues);
         if (issues.length > LIMITS.issues) {
           return res.status(400).json({ error: 'too_long', message: `Keep this under ${LIMITS.issues} characters.` });
@@ -670,9 +699,8 @@ function createZoneNotebook(deps) {
         const sheets = await getSheetsClient();
         const loaded = await loadTab(sheets, config, config.issuesTab, { forceRefresh: true });
         const headers = await ensureHeaders(sheets, config, config.issuesTab, ISSUE_HEADERS, loaded);
-        const zoneKey = normalizeZoneKey(zone);
         const existingIndex = loaded.rows.findIndex((row) => {
-          return normalizeZoneKey(cellFor(headers, row, ISSUE_FIELD_ALIASES.zone)) === zoneKey;
+          return matchesZone(mapIssueRow(headers, row, 0), target);
         });
         const existing = existingIndex >= 0 ? mapIssueRow(headers, loaded.rows[existingIndex], existingIndex + 2) : null;
 
@@ -695,6 +723,7 @@ function createZoneNotebook(deps) {
         }
 
         const record = {
+          sheetId: target.sheetId,
           zone,
           issues,
           lastUpdatedBy: req.authUser.email,
@@ -724,8 +753,8 @@ function createZoneNotebook(deps) {
     app.post('/api/zone-notebook/events', requireCaptain, async (req, res) => {
       try {
         const config = getZoneNotebookConfig();
-        const zone = await resolveZone(req, res);
-        if (!zone) return;
+        const target = await resolveZone(req, res);
+        if (!target) return;
         const input = readEventInput(req.body);
         if (input.error) return res.status(400).json({ error: 'invalid_event', message: input.error });
         const sheets = await getSheetsClient();
@@ -734,7 +763,8 @@ function createZoneNotebook(deps) {
         const now = new Date().toISOString();
         const record = {
           id: createEventId(),
-          zone,
+          sheetId: target.sheetId,
+          zone: target.zone,
           event: input.event,
           date: input.date,
           notes: input.notes,
@@ -744,7 +774,7 @@ function createZoneNotebook(deps) {
           lastEditedOn: ''
         };
         await appendRow(sheets, config, config.eventsTab, buildRowValues(headers, [], record, EVENT_FIELD_ALIASES));
-        res.json({ success: true, ...(await readZone(sheets, config, zone, { forceRefresh: true, callerEmail: req.authUser.email })) });
+        res.json({ success: true, ...(await readZone(sheets, config, target, { forceRefresh: true, callerEmail: req.authUser.email })) });
       } catch (err) {
         sheetError(res, err, 'Could not add the event');
       }
@@ -753,14 +783,18 @@ function createZoneNotebook(deps) {
     app.put('/api/zone-notebook/events/:id', requireCaptain, async (req, res) => {
       try {
         const config = getZoneNotebookConfig();
-        const zone = await resolveZone(req, res);
-        if (!zone) return;
+        const target = await resolveZone(req, res);
+        if (!target) return;
         const input = readEventInput(req.body);
         if (input.error) return res.status(400).json({ error: 'invalid_event', message: input.error });
         const sheets = await getSheetsClient();
-        const { loaded, item } = await findEvent(sheets, config, zone, String(req.params.id || '').trim());
+        const { loaded, item } = await findEvent(sheets, config, target, String(req.params.id || '').trim());
         if (!item) return res.status(404).json({ error: 'not_found', message: 'That event was not found. It may have been deleted.' });
         const record = {
+          // Editing an event also backfills its Sheet ID and refreshes the Zone
+          // name, so rows gradually re-key themselves as captains touch them.
+          sheetId: target.sheetId,
+          zone: target.zone,
           event: input.event,
           date: input.date,
           notes: input.notes,
@@ -769,7 +803,7 @@ function createZoneNotebook(deps) {
         };
         await updateRow(sheets, config, config.eventsTab, item.mapped.rowNumber,
           buildRowValues(loaded.headers, item.raw, record, EVENT_FIELD_ALIASES));
-        res.json({ success: true, ...(await readZone(sheets, config, zone, { forceRefresh: true, callerEmail: req.authUser.email })) });
+        res.json({ success: true, ...(await readZone(sheets, config, target, { forceRefresh: true, callerEmail: req.authUser.email })) });
       } catch (err) {
         sheetError(res, err, 'Could not save the event');
       }
@@ -778,13 +812,13 @@ function createZoneNotebook(deps) {
     app.delete('/api/zone-notebook/events/:id', requireCaptain, async (req, res) => {
       try {
         const config = getZoneNotebookConfig();
-        const zone = await resolveZone(req, res);
-        if (!zone) return;
+        const target = await resolveZone(req, res);
+        if (!target) return;
         const sheets = await getSheetsClient();
-        const { item } = await findEvent(sheets, config, zone, String(req.params.id || '').trim());
+        const { item } = await findEvent(sheets, config, target, String(req.params.id || '').trim());
         if (!item) return res.status(404).json({ error: 'not_found', message: 'That event was not found. It may have already been deleted.' });
         await deleteRow(sheets, config, config.eventsTab, item.mapped.rowNumber);
-        res.json({ success: true, ...(await readZone(sheets, config, zone, { forceRefresh: true, callerEmail: req.authUser.email })) });
+        res.json({ success: true, ...(await readZone(sheets, config, target, { forceRefresh: true, callerEmail: req.authUser.email })) });
       } catch (err) {
         sheetError(res, err, 'Could not delete the event');
       }
@@ -807,27 +841,45 @@ function createZoneNotebook(deps) {
     ]);
     const zoneIndex = buildZoneNameIndex(usersMap, extractId);
     const issuesByZoneKey = new Map();
+    const issuesBySheetId = new Map();
     issuesTab.rows
       .map((row, i) => mapIssueRow(issuesTab.headers, row, i + 2))
-      .filter((item) => item.zone && item.issues)
-      .forEach((item) => issuesByZoneKey.set(normalizeZoneKey(item.zone), item));
+      .filter((item) => item.issues && (item.zone || item.sheetId))
+      .forEach((item) => {
+        if (item.zone) issuesByZoneKey.set(normalizeZoneKey(item.zone), item);
+        if (item.sheetId) issuesBySheetId.set(item.sheetId, item);
+      });
 
     list.forEach((row) => {
       const keys = Object.keys(row || {});
       const emailKey = keys.find((k) => normalizeKey(k) === 'googleemail');
       const zoneKeyName = keys.find((k) => normalizeKey(k) === 'zone');
       const email = emailKey ? String(row[emailKey] || '').trim().toLowerCase() : '';
+      const sheetIds = new Set();
       const zoneNames = new Set();
       ((email && usersMap[email]) || []).forEach((entry) => {
         if (!entry || typeof entry !== 'object' || !entry.url) return;
         if (String(entry.role || '').toLowerCase() === 'admin') return;
+        const sheetId = normalizeSheetId(extractId(entry.url));
+        if (sheetId) sheetIds.add(sheetId);
         const name = zoneIndex.get(extractId(entry.url));
         if (name) zoneNames.add(name);
       });
       if (!zoneNames.size && zoneKeyName && row[zoneKeyName]) zoneNames.add(String(row[zoneKeyName]));
-      const found = Array.from(zoneNames)
-        .map((name) => issuesByZoneKey.get(normalizeZoneKey(name)))
-        .filter(Boolean);
+      // Prefer the durable Sheet ID; only fall back to zone-name matching for
+      // zones whose issues row hasn't been re-keyed yet.
+      const byRow = new Map();
+      Array.from(sheetIds)
+        .map((id) => issuesBySheetId.get(id))
+        .filter(Boolean)
+        .forEach((item) => byRow.set(item.rowNumber, item));
+      if (!byRow.size) {
+        Array.from(zoneNames)
+          .map((name) => issuesByZoneKey.get(normalizeZoneKey(name)))
+          .filter(Boolean)
+          .forEach((item) => byRow.set(item.rowNumber, item));
+      }
+      const found = Array.from(byRow.values());
       if (found.length === 1) {
         row['Zone Issues'] = found[0].issues;
       } else if (found.length > 1) {
@@ -844,6 +896,8 @@ module.exports = {
   createZoneNotebook,
   getZoneNotebookConfig,
   normalizeZoneKey,
+  normalizeSheetId,
+  matchesZone,
   normalizeDateInput,
   normalizeMultiline,
   buildZoneNameIndex,
