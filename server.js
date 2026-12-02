@@ -22,6 +22,16 @@ app.get('/', (req, res, next) => {
 });
 
 app.use('/public', express.static(path.join(__dirname, 'public'))); // Static assets at /public (css, js, images)
+// Public storm-prep page (no login). A dedicated mount, same as /public, so the
+// folder is included in the Vercel server bundle and not replaced by the dashboard.
+app.use('/storm-prep', express.static(path.join(__dirname, 'storm-prep'), {
+  setHeaders(res, filePath) {
+    if (String(filePath || '').toLowerCase().endsWith('.html')) {
+      res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+      res.setHeader('Pragma', 'no-cache');
+    }
+  }
+}));
 // Avoid stale single-file dashboard HTML (layers config lives inline in index.html).
 const staticRoot = path.join(__dirname);
 app.use(express.static(staticRoot, {
@@ -1757,6 +1767,12 @@ app.get('/discord-help.html', (req, res) => {
 });
 app.get('/whatsapp-community.html', (req, res) => {
   res.sendFile(path.join(__dirname, 'whatsapp-community.html'));
+});
+// Same public treatment as whatsapp-community.html: never the logged-in dashboard.
+app.get(['/storm-prep', '/storm-prep/', '/storm-prep/index.html'], (req, res) => {
+  res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
+  res.setHeader('Pragma', 'no-cache');
+  res.sendFile(path.join(__dirname, 'storm-prep', 'index.html'));
 });
 app.get('/outreach-helper.html', (req, res) => {
   res.sendFile(path.join(__dirname, 'outreach-helper.html'));

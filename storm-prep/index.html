@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Storm & debris flow prep · Altagether</title>
+<meta name="description" content="Altagether's one-stop page for El Niño storm, flood and debris flow prep in Altadena: live evacuation warnings, County alerts, sandbags, checklists and County resources.">
+<link rel="icon" type="image/png" href="assets/altagether-logo-white.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Chivo:wght@400;700;900&family=Lora:wght@400;700&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --deep-space-blue: #304059;
+    --golden-orange: #f59e09;
+    --porcelain: #fdfbf8;
+    --floral-white: #fffdf5;
+    --rosy-copper: #bc5839;
+    --muted-olive: #afc892;
+    --olive-dark: #6d844f;
+    --apricot-cream: #f6cf98;
+    --sky-blue-light: #81bdc3;
+    --floral-white-warm: #fdf8ec;
+    --alabaster-grey: #e5e5e5;
+    --surface-white: #ffffff;
+    --text-primary: #1f2937;
+    --text-secondary: #4b5563;
+    --border-color: #e5e5e5;
+    --font-ui: "Chivo", Arial, sans-serif;
+    --font-reading: "Lora", Georgia, serif;
+    --radius-small: 4px;
+    --radius-medium: 8px;
+    --shadow-card: 4px 4px 0 var(--border-color);
+  }
+
+  * { box-sizing: border-box; }
+
+  html { scroll-behavior: smooth; scroll-padding-top: 64px; }
+
+  html, body {
+    margin: 0;
+    min-height: 100%;
+    background: var(--porcelain);
+    color: var(--text-primary);
+    font-family: var(--font-ui);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+
+  a {
+    color: var(--deep-space-blue);
+    text-decoration: underline;
+    text-underline-offset: 2px;
+  }
+
+  :focus-visible {
+    outline: 3px solid var(--golden-orange);
+    outline-offset: 2px;
+  }
+
+  .skip-link {
+    position: absolute;
+    left: 16px;
+    top: -60px;
+    background: var(--golden-orange);
+    color: var(--deep-space-blue);
+    padding: 8px 12px;
+    border-radius: var(--radius-small);
+    font-weight: 700;
+    z-index: 30;
+  }
+  .skip-link:focus { top: 12px; }
+
+  /* Header */
+  .app-header {
+    background: var(--deep-space-blue);
+    color: white;
+    padding: 16px 24px;
+    border-bottom: 3px solid var(--text-primary);
+  }
+  .app-header-inner {
+    width: min(1200px, 100%);
+    margin-inline: auto;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+  .app-header img { height: 56px; width: auto; flex: none; }
+  .app-header h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.15;
+  }
+  .app-header .subtitle {
+    margin: 2px 0 0;
+    font-size: 15px;
+    color: rgba(255,255,255,.85);
+  }
+
+  /* Jump nav */
+  .jump-nav {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: var(--floral-white);
+    border-bottom: 2px solid var(--deep-space-blue);
+  }
+  .jump-nav ul {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0 16px;
+    width: min(1200px, 100%);
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .jump-nav ul::-webkit-scrollbar { display: none; }
+  .jump-nav a {
+    display: block;
+    padding: 12px 10px;
+    font-size: 15px;
+    font-weight: 700;
+    white-space: nowrap;
+    text-decoration: none;
+    color: var(--deep-space-blue);
+    border-bottom: 3px solid transparent;
+  }
+  .jump-nav a:hover { border-bottom-color: var(--golden-orange); }
+  .jump-nav { --fade: 0; }
+  .jump-nav::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 72px;
+    pointer-events: none;
+    background: linear-gradient(to right, rgba(255,253,245,0), var(--floral-white) 55%);
+    opacity: var(--fade);
+    transition: opacity 150ms ease;
+  }
+  .jump-nav::before {
+    content: "›";
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 1;
+    font-size: 24px;
+    font-weight: 900;
+    color: var(--deep-space-blue);
+    pointer-events: none;
+    opacity: var(--fade);
+    transition: opacity 150ms ease;
+  }
+
+  main {
+    width: min(1200px, 100%);
+    margin-inline: auto;
+    padding: 24px;
+  }
+
+  .eyebrow {
+    margin: 0 0 4px;
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .07em;
+    text-transform: uppercase;
+    color: var(--text-secondary);
+  }
+
+  h2 {
+    margin: 0 0 8px;
+    font-size: 26px;
+    font-weight: 900;
+    line-height: 1.2;
+    color: var(--deep-space-blue);
+  }
+
+  h3 {
+    margin: 0;
+    font-size: 18px;
+    font-weight: 700;
+    line-height: 1.3;
+    color: var(--deep-space-blue);
+  }
+
+  section { margin-bottom: 56px; }
+  .section-head { margin-bottom: 16px; max-width: 48rem; }
+  .section-head p { margin: 0; color: var(--text-secondary); }
+
+  /* Live status */
+  .status {
+    margin: 0 0 32px;
+    border: 2px solid var(--deep-space-blue);
+    border-radius: var(--radius-medium);
+    background: var(--surface-white);
+    overflow: hidden;
+  }
+  .status-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 20px;
+    background: var(--alabaster-grey);
+    color: var(--deep-space-blue);
+  }
+  .status-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    flex: none;
+    background: #9ca3af;
+  }
+  .status-title { margin: 0; font-size: 19px; font-weight: 900; line-height: 1.25; }
+  .status-asof { margin: 2px 0 0; font-size: 14px; }
+  .status[data-level="order"] .status-bar { background: #d2463c; color: white; }
+  .status[data-level="order"] .status-dot { background: white; }
+  .status[data-level="warning"] .status-bar { background: #e5c447; color: var(--text-primary); }
+  .status[data-level="warning"] .status-dot { background: var(--text-primary); }
+  .status[data-level="clear"] .status-bar { background: rgba(175, 200, 146, 0.45); }
+  .status[data-level="clear"] .status-dot { background: var(--olive-dark); }
+  .status[data-level="loading"] .status-dot { animation: pulse 1.2s ease-in-out infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
+
+  .status-body { padding: 16px 20px; }
+  .status-body > p { margin: 0; }
+  .status-body > p + p { margin-top: 8px; }
+  .zone-group + .zone-group { margin-top: 14px; }
+  .zone-group h3 { font-size: 15px; margin-bottom: 8px; }
+  .zone-list { display: flex; flex-wrap: wrap; gap: 6px; margin: 0; padding: 0; list-style: none; }
+  .zone-list a {
+    display: inline-block;
+    padding: 6px 10px;
+    border-radius: var(--radius-small);
+    font-size: 14px;
+    font-weight: 700;
+    text-decoration: none;
+    border: 2px solid var(--deep-space-blue);
+    background: white;
+  }
+  .zone-list a.is-order { background: #d2463c; color: white; border-color: #a5322a; }
+  .zone-list a.is-warning { background: #fbefc2; }
+  .zone-list a.is-outside { background: #ececec; color: var(--text-secondary); border-color: #bdbdbd; }
+  .zone-list a:hover { transform: translateY(-1px); }
+  .status details { margin-top: 14px; font-size: 15px; }
+  .status summary { cursor: pointer; font-weight: 700; color: var(--deep-space-blue); padding: 10px 0; min-height: 44px; }
+  .status blockquote {
+    margin: 8px 0 0;
+    padding: 10px 14px;
+    background: var(--floral-white-warm);
+    border-left: 4px solid var(--golden-orange);
+    font: 400 15px/1.6 var(--font-reading);
+  }
+  .status-foot {
+    padding: 12px 20px;
+    border-top: 1px solid var(--border-color);
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 16px;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  /* Intro */
+  .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 24px;
+    align-items: start;
+  }
+  .callout {
+    padding: 20px 24px;
+    background: var(--floral-white-warm);
+    border: 2px solid var(--golden-orange);
+    border-radius: var(--radius-medium);
+    font: 400 16px/1.65 var(--font-reading);
+  }
+  .callout p { margin: 0; }
+  .callout p + p { margin-top: 12px; }
+  .three-things {
+    background: var(--surface-white);
+    border: 2px solid var(--deep-space-blue);
+    border-radius: var(--radius-medium);
+    padding: 20px 24px;
+    box-shadow: var(--shadow-card);
+  }
+  .three-things ol { margin: 10px 0 0; padding-left: 22px; }
+  .three-things li { margin-top: 8px; }
+  .three-things li a { font-weight: 700; }
+
+  /* Cards */
+  .card-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+  .card {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: var(--surface-white);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-medium);
+    padding: 20px;
+    box-shadow: var(--shadow-card);
+  }
+  .card-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .badge {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: var(--radius-small);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--deep-space-blue);
+  }
+  .badge-step { background: var(--apricot-cream); }
+  .badge-kind { background: var(--alabaster-grey); font-weight: 400; }
+  .card p { margin: 0; }
+  .card .how { font-size: 15px; color: var(--text-secondary); }
+  .card ol { margin: 0; padding-left: 20px; font-size: 15px; color: var(--text-secondary); }
+  .card ol li + li { margin-top: 4px; }
+  .card .actions { margin-top: auto; padding-top: 4px; }
+
+  .wide-note {
+    margin-top: 16px;
+    padding: 16px 20px;
+    background: var(--surface-white);
+    border: 1px solid var(--border-color);
+    border-left: 5px solid var(--sky-blue-light);
+    border-radius: var(--radius-small);
+    display: flex;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+  }
+  .wide-note p { margin: 0; max-width: 46rem; }
+
+  /* Buttons */
+  .button {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 44px;
+    padding: 10px 16px;
+    border-radius: var(--radius-small);
+    font: 700 16px/1.2 var(--font-ui);
+    text-decoration: none;
+    cursor: pointer;
+    transition: transform 150ms ease, background 150ms ease, border-color 150ms ease;
+  }
+  .button:hover { transform: translateY(-1px); }
+  .button-primary { background: var(--deep-space-blue); color: white; border: 2px solid var(--deep-space-blue); }
+  .button-highlight { background: var(--golden-orange); color: var(--deep-space-blue); border: 2px solid var(--deep-space-blue); }
+  .button-secondary { background: white; color: var(--deep-space-blue); border: 2px solid var(--deep-space-blue); }
+  .button-small { min-height: 36px; padding: 6px 12px; font-size: 14px; }
+  .button-row { display: flex; flex-wrap: wrap; gap: 8px; }
+
+  /* Share */
+  .share {
+    margin-top: 16px;
+    padding: 16px 20px;
+    background: rgba(175, 200, 146, 0.24);
+    border-left: 5px solid var(--olive-dark);
+    border-radius: var(--radius-small);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .share p { margin: 0; max-width: 40rem; }
+  .copy-status { font-size: 14px; color: var(--text-secondary); min-height: 1.4em; }
+
+  /* Sandbags */
+  .site-card {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 0;
+    background: var(--surface-white);
+    border: 2px solid var(--deep-space-blue);
+    border-radius: var(--radius-medium);
+    overflow: hidden;
+    box-shadow: var(--shadow-card);
+  }
+  .site-main { padding: 20px 24px; display: flex; flex-direction: column; gap: 12px; }
+  .site-main .address { font-size: 20px; font-weight: 900; color: var(--deep-space-blue); margin: 0; line-height: 1.3; }
+  .site-main p { margin: 0; }
+  .facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
+  .facts li { display: flex; gap: 10px; align-items: baseline; }
+  .facts li::before { content: "■"; color: var(--golden-orange); font-size: 12px; flex: none; }
+  .site-side {
+    padding: 20px 24px;
+    background: var(--floral-white-warm);
+    border-left: 2px solid var(--border-color);
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    font-size: 15px;
+  }
+  .site-side p { margin: 0; }
+  .fine { font-size: 13px; color: var(--text-secondary); }
+  .stations { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+  .stations li { background: white; border: 1px solid var(--border-color); border-radius: var(--radius-small); padding: 8px 12px; line-height: 1.45; }
+
+  .subhead { margin: 36px 0 12px; }
+  .subhead h3 { font-size: 21px; }
+  .subhead p { margin: 4px 0 0; color: var(--text-secondary); max-width: 48rem; }
+
+  .steps {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 16px;
+    counter-reset: step;
+  }
+  .step {
+    background: var(--surface-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-medium);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+  .step figure {
+    margin: 0;
+    height: 200px;
+    background: white;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 10px;
+  }
+  .step img { max-width: 100%; max-height: 100%; object-fit: contain; display: block; }
+  .zoom {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    padding: 0;
+    border: 0;
+    background: none;
+    cursor: zoom-in;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .zoom-hint {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    padding: 4px 8px;
+    border-radius: var(--radius-small);
+    background: rgba(48,64,89,.85);
+    color: white;
+    font: 700 12px/1.2 var(--font-ui);
+  }
+  .lightbox {
+    border: 0;
+    padding: 0;
+    margin: auto;
+    width: min(96vw, 900px);
+    max-height: 94vh;
+    background: white;
+    border-radius: var(--radius-medium);
+    box-shadow: 0 10px 40px rgba(0,0,0,.4);
+  }
+  .lightbox::backdrop { background: rgba(31,41,55,.8); }
+  .lightbox-inner { display: flex; flex-direction: column; max-height: 94vh; }
+  .lightbox-bar { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 10px 12px 10px 16px; border-bottom: 1px solid var(--border-color); }
+  .lightbox-bar h3 { font-size: 16px; }
+  .lightbox-img { overflow: auto; padding: 12px; display: flex; justify-content: center; }
+  .lightbox-img img { width: 100%; height: auto; max-height: calc(94vh - 90px); object-fit: contain; }
+  .step-text { padding: 14px 16px 16px; }
+  .step h4 {
+    margin: 0 0 6px;
+    font-size: 17px;
+    color: var(--deep-space-blue);
+    display: flex;
+    gap: 8px;
+    align-items: baseline;
+  }
+  .step h4::before {
+    counter-increment: step;
+    content: counter(step);
+    display: inline-grid;
+    place-items: center;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--golden-orange);
+    color: var(--deep-space-blue);
+    font-size: 14px;
+    font-weight: 900;
+  }
+  .step p { margin: 0; font-size: 15px; color: var(--text-secondary); }
+
+  .limits {
+    margin-top: 16px;
+    padding: 16px 20px;
+    border: 2px solid var(--rosy-copper);
+    border-radius: var(--radius-medium);
+    background: #fbf1ed;
+  }
+  .limits h3 { color: var(--rosy-copper); }
+  .limits ul { margin: 8px 0 0; padding-left: 20px; }
+  .limits li + li { margin-top: 4px; }
+
+  /* Checklist */
+  .checklist-head {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .progress { min-width: 240px; flex: 0 1 320px; }
+  .progress-label { font-size: 14px; font-weight: 700; color: var(--deep-space-blue); margin-bottom: 6px; display: flex; justify-content: space-between; }
+  .progress-track { height: 12px; background: var(--alabaster-grey); border-radius: 6px; overflow: hidden; border: 1px solid #d1d5db; }
+  .progress-fill { height: 100%; width: 0; background: var(--olive-dark); transition: width 200ms ease; }
+  .check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; }
+  .check-group {
+    background: var(--surface-white);
+    border: 1px solid var(--border-color);
+    border-top: 6px solid var(--sky-blue-light);
+    border-radius: var(--radius-medium);
+    padding: 16px 20px;
+  }
+  .check-group p.note { margin: 4px 0 0; font-size: 14px; color: var(--text-secondary); }
+  .check-group ul { list-style: none; margin: 10px 0 0; padding: 0; }
+  .check-group li + li { border-top: 1px solid #f0f0f0; }
+  .check-group label {
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+    padding: 8px 0;
+    cursor: pointer;
+    font-size: 15px;
+  }
+  .check-group input {
+    width: 20px;
+    height: 20px;
+    margin: 1px 0 0;
+    flex: none;
+    accent-color: var(--olive-dark);
+  }
+  .check-group input:checked + span { color: var(--text-secondary); text-decoration: line-through; }
+  .checklist-actions { margin-top: 12px; display: flex; gap: 8px; flex-wrap: wrap; }
+
+  /* Levels */
+  .phase-scale {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 0;
+    border: 2px solid var(--deep-space-blue);
+    border-radius: var(--radius-medium);
+    overflow: hidden;
+    background: var(--surface-white);
+  }
+  .phase { padding: 16px 18px; border-left: 1px solid var(--border-color); }
+  .phase:first-child { border-left: 0; }
+  .phase .meter { height: 8px; border-radius: 4px; margin-bottom: 12px; }
+  .phase:nth-child(1) .meter { background: var(--alabaster-grey); }
+  .phase:nth-child(2) .meter { background: #f6cf98; }
+  .phase:nth-child(3) .meter { background: var(--golden-orange); }
+  .phase:nth-child(4) .meter { background: var(--rosy-copper); }
+  .phase .rain { margin: 4px 0 8px; font-size: 13px; font-weight: 700; color: var(--text-secondary); text-transform: uppercase; letter-spacing: .05em; }
+  .phase p { margin: 0; font-size: 15px; }
+  .tip-line {
+    margin: 12px 0 0;
+    font-size: 15px;
+    color: var(--text-secondary);
+    max-width: 52rem;
+  }
+
+  .info-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+    margin-top: 16px;
+  }
+  .info-card {
+    background: var(--surface-white);
+    border: 1px solid var(--border-color);
+    border-top: 6px solid var(--muted-olive);
+    border-radius: var(--radius-medium);
+    padding: 16px 20px;
+  }
+  .info-card.warning { border-top-color: #e5c447; }
+  .info-card.order { border-top-color: #d2463c; }
+  .info-card p { margin: 8px 0 0; font-size: 15px; }
+
+  /* Map */
+  .map-toolbar {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .map-toolbar .section-head { margin-bottom: 0; }
+  .map-frame {
+    position: relative;
+    width: 100%;
+    height: min(72vh, 680px);
+    min-height: 460px;
+    background: var(--alabaster-grey);
+    border: 2px solid var(--deep-space-blue);
+    border-radius: var(--radius-small);
+    overflow: hidden;
+  }
+  .map-frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .map-cover { display: none; }
+  @media (max-width: 900px), (pointer: coarse) {
+    .map-cover {
+      display: flex;
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      border: 0;
+      padding: 0;
+      margin: 0;
+      align-items: flex-end;
+      justify-content: center;
+      padding-bottom: 20px;
+      background: linear-gradient(to bottom, rgba(48,64,89,0) 55%, rgba(48,64,89,.45));
+      cursor: pointer;
+    }
+    .map-cover-label {
+      background: var(--deep-space-blue);
+      color: white;
+      font: 700 16px/1.2 var(--font-ui);
+      padding: 12px 18px;
+      border-radius: var(--radius-small);
+      border: 2px solid white;
+      box-shadow: 0 2px 8px rgba(0,0,0,.25);
+    }
+    .map-frame.is-active .map-cover { display: none; }
+  }
+  .legend { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 12px; font-size: 14px; color: var(--text-secondary); }
+  .legend span { display: inline-flex; align-items: center; gap: 8px; }
+  .swatch { width: 16px; height: 16px; border: 1px solid var(--text-secondary); border-radius: 2px; flex: none; }
+  .disclaimer { margin-top: 12px; font-size: 14px; color: var(--text-secondary); max-width: 48rem; }
+
+  /* During a storm */
+  .do-dont { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+  .do-dont .panel {
+    background: var(--surface-white);
+    border: 1px solid var(--border-color);
+    border-radius: var(--radius-medium);
+    padding: 16px 20px;
+  }
+  .do-dont .panel.dont { border-left: 6px solid var(--rosy-copper); }
+  .do-dont .panel.do { border-left: 6px solid var(--olive-dark); }
+  .do-dont ul { margin: 10px 0 0; padding-left: 20px; }
+  .do-dont li + li { margin-top: 6px; }
+
+  /* Captains */
+  .captain-box {
+    background: var(--deep-space-blue);
+    color: white;
+    border-radius: var(--radius-medium);
+    padding: 24px;
+  }
+  .captain-box h2, .captain-box h3 { color: white; }
+  .captain-box .eyebrow { color: var(--apricot-cream); }
+  .captain-box .section-head p { color: rgba(255,255,255,.85); }
+  .captain-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 8px; }
+  .captain-item {
+    background: rgba(255,255,255,.08);
+    border: 1px solid rgba(255,255,255,.2);
+    border-radius: var(--radius-medium);
+    padding: 14px 16px;
+  }
+  .captain-item p { margin: 6px 0 0; font-size: 15px; color: rgba(255,255,255,.9); }
+  .captain-item a { color: var(--apricot-cream); font-weight: 700; }
+  .captain-box .button-secondary { border-color: white; }
+  .captain-actions { margin-top: 16px; display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .captain-actions .copy-status { color: rgba(255,255,255,.85); }
+
+  /* Downloads */
+  .downloads { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+  .download {
+    display: flex;
+    gap: 14px;
+    align-items: center;
+    padding: 14px 16px;
+    background: var(--surface-white);
+    border: 2px solid var(--border-color);
+    border-radius: var(--radius-medium);
+    text-decoration: none;
+    color: var(--text-primary);
+    transition: border-color 150ms ease, transform 150ms ease;
+  }
+  .download:hover { border-color: var(--deep-space-blue); transform: translateY(-1px); }
+  .file-icon {
+    flex: none;
+    width: 44px;
+    height: 52px;
+    border-radius: 4px;
+    background: var(--rosy-copper);
+    color: white;
+    font-size: 12px;
+    font-weight: 900;
+    display: grid;
+    place-items: center;
+    letter-spacing: .04em;
+  }
+  .download strong { display: block; color: var(--deep-space-blue); font-size: 16px; }
+  .download span.desc { display: block; font-size: 14px; color: var(--text-secondary); }
+
+  /* Phones */
+  .phones { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; }
+  .phone {
+    display: block;
+    padding: 16px;
+    background: var(--surface-white);
+    border: 2px solid var(--deep-space-blue);
+    border-radius: var(--radius-medium);
+    text-decoration: none;
+    color: var(--text-primary);
+  }
+  .phone.urgent { background: #d2463c; border-color: #a5322a; color: white; }
+  .phone .num { display: block; font-size: 22px; font-weight: 900; color: var(--deep-space-blue); line-height: 1.2; }
+  .phone.urgent .num { color: white; }
+  .phone .who { display: block; font-weight: 700; margin-top: 4px; }
+  .phone .when { display: block; font-size: 14px; color: var(--text-secondary); margin-top: 2px; }
+  .phone.urgent .when { color: rgba(255,255,255,.9); }
+
+  /* Links */
+  .links {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px 24px;
+  }
+  .links li { padding: 10px 0; border-bottom: 1px solid var(--border-color); }
+  .links a { font-weight: 700; }
+  .links span { display: block; font-size: 14px; color: var(--text-secondary); }
+
+  footer {
+    width: min(1200px, 100%);
+    margin-inline: auto;
+    padding: 0 24px 32px;
+    font-size: 14px;
+    color: var(--text-secondary);
+  }
+
+  @media (max-width: 900px) {
+    .intro, .site-card { grid-template-columns: 1fr; }
+    .site-side { border-left: 0; border-top: 2px solid var(--border-color); }
+    .steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .phase-scale { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .phase:nth-child(3) { border-left: 0; }
+    .phase:nth-child(n+3) { border-top: 1px solid var(--border-color); }
+    .phones { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+
+  @media (max-width: 640px) {
+    .app-header { padding: 12px 16px; }
+    .app-header img { height: 44px; }
+    .app-header h1 { font-size: 21px; }
+    .app-header .subtitle { font-size: 14px; }
+    main { padding: 16px; }
+    footer { padding: 0 16px 24px; }
+    h2 { font-size: 23px; }
+    .card-grid, .links, .steps, .check-grid, .info-grid, .do-dont, .captain-grid, .downloads, .phones { grid-template-columns: 1fr; }
+    .phase-scale { grid-template-columns: 1fr; }
+    .phase { border-left: 0; border-top: 1px solid var(--border-color); }
+    .phase:first-child { border-top: 0; }
+    .button-row .button, .share .button { width: 100%; }
+    .map-frame { height: 58vh; min-height: 340px; max-height: 520px; }
+    .captain-box { padding: 20px 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+    }
+  }
+
+  @media print {
+    .jump-nav, .map-frame, .share, .captain-actions, .checklist-actions, .skip-link { display: none !important; }
+    section { break-inside: avoid-page; }
+    body.print-checklist .app-header,
+    body.print-checklist main > *:not(#checklist),
+    body.print-checklist footer { display: none !important; }
+    body.print-checklist #checklist { margin: 0; }
+    body.print-checklist .check-grid { grid-template-columns: 1fr 1fr; }
+    body.print-checklist .check-group { break-inside: avoid; }
+    body.print-checklist .progress { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<a class="skip-link" href="#now">Skip to live status</a>
+
+<header class="app-header">
+  <div class="app-header-inner">
+    <img src="assets/altagether-logo-white.png" alt="Altagether">
+    <div>
+      <h1>Storm & debris flow prep</h1>
+      <p class="subtitle">El Niño winter 2026–27 · everything Altadena neighborhood captains need, in one place</p>
+    </div>
+  </div>
+</header>
+
+<nav class="jump-nav" aria-label="Sections on this page">
+  <ul>
+    <li><a href="#now">Right now</a></li>
+    <li><a href="#map">Map</a></li>
+    <li><a href="#signup">Sign up</a></li>
+    <li><a href="#sandbags">Sandbags</a></li>
+    <li><a href="#checklist">Get ready</a></li>
+    <li><a href="#levels">Alert levels</a></li>
+    <li><a href="#during">During a storm</a></li>
+    <li><a href="#captains">For captains</a></li>
+    <li><a href="#downloads">Downloads</a></li>
+    <li><a href="#phones">Phone numbers</a></li>
+  </ul>
+</nav>
+
+<main>
+
+  <!-- LIVE STATUS -->
+  <div class="status" id="now" tabindex="-1" data-level="loading" aria-live="polite">
+    <div class="status-bar">
+      <span class="status-dot" aria-hidden="true"></span>
+      <div>
+        <p class="status-title" id="status-title">Checking County evacuation warnings near Altadena…</p>
+        <p class="status-asof" id="status-asof"></p>
+      </div>
+    </div>
+    <div class="status-body" id="status-body">
+      <p>Loading the latest from LA County.</p>
+    </div>
+    <div class="status-foot">
+      <span><strong>Altadena only.</strong> This shows County evacuation zones in Altadena, updated every 5 minutes. Alerts for neighboring communities like Pasadena, Sierra Madre and La Cañada Flintridge don't appear here. For those, use Genasys Protect or the County map below. (These are County evacuation zones, not Altagether captain zones.)</span>
+      <a class="button button-highlight button-small" href="https://protect.genasys.com" target="_blank" rel="noopener">Look up your address on Genasys Protect ↗</a>
+    </div>
+  </div>
+
+  <!-- MAP -->
+  <section aria-labelledby="map-title" id="map" tabindex="-1">
+    <div class="map-toolbar">
+      <div class="section-head">
+        <p class="eyebrow">Live from LA County</p>
+        <h2 id="map-title">County emergency map</h2>
+        <p>Shows current evacuation orders and warnings, fire perimeters and road closures. Search your address in the map, or open it full screen.</p>
+      </div>
+      <div class="button-row">
+        <a class="button button-highlight" href="https://protect.genasys.com" target="_blank" rel="noopener">Find your County evacuation zone ↗</a>
+        <a class="button button-secondary" href="https://arcg.is/1eSbbu1" target="_blank" rel="noopener">Open full map ↗</a>
+      </div>
+    </div>
+
+    <div class="map-frame">
+      <iframe
+        title="County of Los Angeles Emergency Map, showing current evacuation orders and warnings"
+        src="https://www.arcgis.com/apps/webappviewer/index.html?id=695f0c805ba046b28c84da79bbf252dc&extent=-13160548.3944,4047798.1077,-13136279.6379,4058499.2917,102100"
+        loading="lazy"
+        allowfullscreen></iframe>
+      <button type="button" class="map-cover" id="map-cover" aria-label="Tap to use the map">
+        <span class="map-cover-label">Tap to use the map</span>
+      </button>
+    </div>
+
+    <div class="legend" aria-label="What the colors mean on the County map">
+      <span><span class="swatch" style="background:#e5c447"></span>Yellow area: Evacuation Warning</span>
+      <span><span class="swatch" style="background:#d2463c"></span>Red area: Evacuation Order</span>
+    </div>
+
+    <p class="disclaimer">This map belongs to the County of Los Angeles and may not show every local incident. Altagether doesn't make or check this data. For your official status, use <a href="https://protect.genasys.com" target="_blank" rel="noopener">Genasys Protect</a> and follow instructions from fire and law enforcement.</p>
+  </section>
+
+  <!-- INTRO -->
+  <section aria-labelledby="intro-title">
+    <div class="intro">
+      <div class="callout">
+        <p class="eyebrow" id="intro-title">El Niño in 30 seconds</p>
+        <p>El Niño is a natural climate pattern that warms the Pacific and raises the odds of a <strong>wetter, stormier winter</strong> in Southern California: heavier rain, back-to-back storms, flash floods and mudslides. A wet winter isn't guaranteed, but the odds are up.</p>
+        <p>Storm season runs from <strong>mid-October through early spring</strong>. In Altadena, the Eaton Fire burn scar above us means heavy rain can send <strong>mud and debris downhill</strong> quickly. You can't control the weather, but you can be warned early and ready.</p>
+      </div>
+      <div class="three-things">
+        <h2>Do these three things now</h2>
+        <ol>
+          <li><a href="#signup">Sign up for both County alerts</a> using your property's address.</li>
+          <li><a href="#sandbags">Pick up sandbags</a> before the next big storm, and place them right.</li>
+          <li><a href="#checklist">Get your home and household ready</a>, then help a neighbor do the same.</li>
+        </ol>
+      </div>
+    </div>
+  </section>
+
+  <!-- SIGN UP -->
+  <section aria-labelledby="signup-title" id="signup">
+    <div class="section-head">
+      <p class="eyebrow">Do this first</p>
+      <h2 id="signup-title">Sign up for both County alerts</h2>
+      <p>They're two separate systems, so you need to sign up for each one. Use the address of your property in Altadena.</p>
+    </div>
+
+    <div class="card-grid">
+      <article class="card">
+        <div class="card-top">
+          <span class="badge badge-step">Step 1</span>
+          <span class="badge badge-kind">Phone, text or email</span>
+        </div>
+        <h3>Alert LA County</h3>
+        <p>Emergency alerts about wildfires, evacuations and other emergencies, sent straight to you.</p>
+        <p class="how">Takes a few minutes. Add your property's address so alerts match where you live.</p>
+        <div class="actions">
+          <a class="button button-primary" href="https://alert.lacounty.gov" target="_blank" rel="noopener">Sign up for Alert LA County ↗</a>
+        </div>
+      </article>
+
+      <article class="card">
+        <div class="card-top">
+          <span class="badge badge-step">Step 2</span>
+          <span class="badge badge-kind">Email</span>
+        </div>
+        <h3>Debris flow forecast</h3>
+        <p>An email from LA County Public Works before storms, saying which <a href="#levels">debris flow phase</a> to expect in the burn area.</p>
+        <ol>
+          <li>Open the sign-up page and choose <strong>e-Notify</strong>.</li>
+          <li>Check <strong>“Debris and Mudflow Forecast”</strong>.</li>
+        </ol>
+        <div class="actions">
+          <a class="button button-primary" href="https://dpw.lacounty.gov/wrd/fire" target="_blank" rel="noopener">Sign up for the forecast ↗</a>
+        </div>
+      </article>
+    </div>
+
+    <div class="wide-note">
+      <p><strong>Also worth doing soon: flood insurance.</strong> Standard homeowners insurance doesn't cover flood damage. A flood policy is separate and takes at least 30 days to kick in, so sign up early. Ask your insurance agent or visit FEMA's program.</p>
+      <a class="button button-secondary" href="https://www.floodsmart.gov" target="_blank" rel="noopener">FloodSmart.gov ↗</a>
+    </div>
+
+    <div class="share">
+      <p><strong>Please share both alerts with your neighbors, too.</strong> Copy a ready-to-send message for a text, email or group chat.</p>
+      <div>
+        <button type="button" class="button button-secondary" id="copy-btn">Copy message for neighbors</button>
+        <div class="copy-status" id="copy-status" role="status" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SANDBAGS -->
+  <section aria-labelledby="sandbags-title" id="sandbags">
+    <div class="section-head">
+      <p class="eyebrow">Free from the County</p>
+      <h2 id="sandbags-title">Sandbags: where to get them</h2>
+      <p>Pick them up <em>before</em> a storm is on the way. Lines and supplies get tight right before heavy rain. It's always a good idea to bring your own shovel in case one isn't available.</p>
+    </div>
+
+    <div class="site-card">
+      <div class="site-main">
+        <span class="badge badge-step" style="align-self:flex-start">Altadena pickup site</span>
+        <p class="address">LA County Public Works Fleet Maintenance Yard<br>252 Mountain View St., Altadena 91001<br>Entrance on Figueroa Drive</p>
+        <ul class="facts">
+          <li>Open every day during daylight hours</li>
+          <li>Self-serve pickup. Pre-filled bags may be available, but not guaranteed.</li>
+          <li>Limit 25 sandbags per household, while supplies last</li>
+          <li>Staff are on site 2 days before significant forecasted rain</li>
+          <li>Open through April 15, 2027</li>
+        </ul>
+        <div class="button-row">
+          <a class="button button-primary" href="https://www.google.com/maps/dir/?api=1&destination=252+Mountain+View+St,+Altadena,+CA+91001" target="_blank" rel="noopener">Get directions ↗</a>
+          <a class="button button-secondary" href="tel:+18006754357">Questions? 1-800-675-4357</a>
+        </div>
+        <p class="fine">Hours and dates are subject to change. Free ADA accommodations, interpreting and materials in other languages: 1-800-675-4357.</p>
+      </div>
+      <div class="site-side">
+        <h3>Fill your own at a fire station</h3>
+        <p><strong>Altadena's LA County Fire stations</strong> might have self-serve sand, empty bags, or both. Come ready to fill your own.</p>
+        <ul class="stations">
+          <li><strong>Fire Station 12</strong><br><a href="https://www.google.com/maps/dir/?api=1&destination=2760+N+Lincoln+Ave,+Altadena,+CA+91001" target="_blank" rel="noopener">2760 N. Lincoln Ave., Altadena 91001</a></li>
+          <li><strong>Fire Station 11</strong><br><a href="https://www.google.com/maps/dir/?api=1&destination=2521+El+Molino+Ave,+Altadena,+CA+91001" target="_blank" rel="noopener">2521 El Molino Ave., Altadena 91001</a></li>
+        </ul>
+        <p>These other nearby spots might have self-serve sand and/or bags too. What's out changes from day to day.</p>
+        <ul class="stations">
+          <li><strong>Fire Camp 2</strong> (next to JPL)<br><a href="https://www.google.com/maps/dir/?api=1&destination=4810+Oak+Grove+Dr,+La+Canada+Flintridge,+CA" target="_blank" rel="noopener">4810 Oak Grove Dr., La Cañada Flintridge</a></li>
+          <li><strong>Fire Station 66</strong><br><a href="https://www.google.com/maps/dir/?api=1&destination=2764+Eaton+Canyon+Dr,+Pasadena,+CA" target="_blank" rel="noopener">2764 Eaton Canyon Dr., Pasadena</a></li>
+          <li><strong>Fire Station 82</strong><br><a href="https://www.google.com/maps/dir/?api=1&destination=352+Foothill+Blvd,+La+Canada+Flintridge,+CA" target="_blank" rel="noopener">352 Foothill Blvd., La Cañada Flintridge</a></li>
+          <li><strong>Fire Station 63</strong><br><a href="https://www.google.com/maps/dir/?api=1&destination=4526+Ramsdell+Ave,+La+Crescenta,+CA+91214" target="_blank" rel="noopener">4526 Ramsdell Ave., La Crescenta</a></li>
+        </ul>
+        <p>The County's flyer has a QR code for more sandbag locations.</p>
+        <a class="button button-secondary" href="https://drive.google.com/file/d/1Izq7V7sEYn4rHky61jQ4jSZBhAaBRTes/view?usp=drive_link" target="_blank" rel="noopener">Sandbag locations flyer (PDF) ↗</a>
+      </div>
+    </div>
+
+    <div class="subhead">
+      <h3>How to lay sandbags</h3>
+      <p>Properly filled and placed sandbags steer storm water and debris away from your home. The goal is to <strong>guide flows toward the street</strong>, not to build a dam. Illustrations are from LA County Public Works.</p>
+    </div>
+
+    <ol class="steps">
+      <li class="step">
+        <figure><button type="button" class="zoom" data-src="assets/sandbags/fig4-placement.jpg" aria-label="Enlarge drawing"><img src="assets/sandbags/fig4-placement.jpg" alt="Three drawings: an open sandbag, the top folded under, and bags laid end to end with the folds facing the oncoming water." loading="lazy"><span class="zoom-hint" aria-hidden="true">⤢ Tap to enlarge</span></button></figure>
+        <div class="step-text">
+          <h4>Fill halfway, fold the top under</h4>
+          <p>Fill each bag about half full. Sand is best, but local soil works. Fold the top down and rest the bag on the fold, with the folded end facing <strong>uphill</strong> so water can't open it.</p>
+        </div>
+      </li>
+      <li class="step">
+        <figure><button type="button" class="zoom" data-src="assets/sandbags/fig5-stacking.jpg" aria-label="Enlarge drawing"><img src="assets/sandbags/fig5-stacking.jpg" alt="Sandbags stacked in staggered rows like bricks, and a row of sandbags along the front of a house." loading="lazy"><span class="zoom-hint" aria-hidden="true">⤢ Tap to enlarge</span></button></figure>
+        <div class="step-text">
+          <h4>Stack like bricks</h4>
+          <p>Finish each layer before starting the next, and overlap the seams. Stop at <strong>two layers</strong> unless the bags lean against a building or are stacked in a pyramid.</p>
+        </div>
+      </li>
+      <li class="step">
+        <figure><button type="button" class="zoom" data-src="assets/sandbags/fig7-away-from-building.jpg" aria-label="Enlarge drawing"><img src="assets/sandbags/fig7-away-from-building.jpg" alt="A long wall of sandbags running uphill beside a house, with an arrow showing debris flowing past the house." loading="lazy"><span class="zoom-hint" aria-hidden="true">⤢ Tap to enlarge</span></button></figure>
+        <div class="step-text">
+          <h4>Steer flows away from the house</h4>
+          <p>Angle a line of bags so mud and water slide past your home, not into it. Continue the line up to the hillside.</p>
+        </div>
+      </li>
+      <li class="step">
+        <figure><button type="button" class="zoom" data-src="assets/sandbags/fig8-streets.jpg" aria-label="Enlarge drawing"><img src="assets/sandbags/fig8-streets.jpg" alt="Sandbags lining a curb and driveway, with debris flowing along the street." loading="lazy"><span class="zoom-hint" aria-hidden="true">⤢ Tap to enlarge</span></button></figure>
+        <div class="step-text">
+          <h4>Send it to the street</h4>
+          <p>Line driveways and curbs so flows stay in the street, which is part of the drainage system. Don't block storm drains.</p>
+        </div>
+      </li>
+      <li class="step">
+        <figure><button type="button" class="zoom" data-src="assets/sandbags/fig9-between-buildings.jpg" aria-label="Enlarge drawing"><img src="assets/sandbags/fig9-between-buildings.jpg" alt="Two houses with sandbag walls on each side, leaving a clear path for debris to pass between them." loading="lazy"><span class="zoom-hint" aria-hidden="true">⤢ Tap to enlarge</span></button></figure>
+        <div class="step-text">
+          <h4>Leave a clear path</h4>
+          <p>Between buildings, line both sides and leave an open channel so debris has somewhere to go. Coordinate with your neighbor so you don't push the flow onto their house.</p>
+        </div>
+      </li>
+      <li class="step">
+        <figure><button type="button" class="zoom" data-src="assets/sandbags/fig11-sliding-door.jpg" aria-label="Enlarge drawing"><img src="assets/sandbags/fig11-sliding-door.jpg" alt="A low sandbag or plywood barrier over a plastic sheet in front of a sliding glass door." loading="lazy"><span class="zoom-hint" aria-hidden="true">⤢ Tap to enlarge</span></button></figure>
+        <div class="step-text">
+          <h4>Protect low doors</h4>
+          <p>For sliding glass doors, lay a plastic sheet on the ground and set sandbags or a plywood barrier on top to keep water from seeping in.</p>
+        </div>
+      </li>
+    </ol>
+
+    <div class="limits">
+      <h3>What sandbags can't do</h3>
+      <ul>
+        <li>They won't seal out water completely.</li>
+        <li>They're for low flows, up to about 2 feet.</li>
+        <li>Burlap bags break down after months of wetting and drying, so don't put them out too early.</li>
+        <li><strong>Don't use straw or hay bales instead.</strong> They don't hold up and can wash away.</li>
+      </ul>
+      <p class="fine" style="margin-top:10px">Live near a hillside or the burn area? Call a Public Works engineer at <a href="tel:+18009330930">(800) 933-0930</a> for advice about your property. <a href="pdfs/sandbagging-instructions.pdf" target="_blank" rel="noopener">Full County sandbagging instructions (PDF)</a></p>
+    </div>
+  </section>
+
+  <!-- CHECKLIST -->
+  <section aria-labelledby="checklist-title" id="checklist">
+    <div class="checklist-head">
+      <div class="section-head" style="margin-bottom:0">
+        <p class="eyebrow">Get ready</p>
+        <h2 id="checklist-title">Storm season checklist</h2>
+        <p>From LA County's storm season checklist. Tap items as you finish them. Your progress saves on this device.</p>
+      </div>
+      <div class="progress" aria-live="polite">
+        <div class="progress-label"><span>Your progress</span><span id="progress-text">0 of 0</span></div>
+        <div class="progress-track"><div class="progress-fill" id="progress-fill"></div></div>
+      </div>
+    </div>
+
+    <div class="check-grid" id="check-grid">
+      <div class="check-group">
+        <h3>Stay informed</h3>
+        <ul>
+          <li><label><input type="checkbox" data-id="alert-la"><span>Signed up for Alert LA County with my property's address</span></label></li>
+          <li><label><input type="checkbox" data-id="enotify"><span>Signed up for the debris flow forecast (e-Notify)</span></label></li>
+          <li><label><input type="checkbox" data-id="genasys"><span>Know my County evacuation zone (look it up on Genasys Protect)</span></label></li>
+          <li><label><input type="checkbox" data-id="flood-ins"><span>Looked into flood insurance (takes 30+ days to start)</span></label></li>
+        </ul>
+      </div>
+
+      <div class="check-group">
+        <h3>Have a plan</h3>
+        <ul>
+          <li><label><input type="checkbox" data-id="evac-plan"><span>Evacuation plan that covers everyone's needs, including pets</span></label></li>
+          <li><label><input type="checkbox" data-id="route"><span>Mapped an evacuation route</span></label></li>
+          <li><label><input type="checkbox" data-id="shutoffs"><span>Know where my gas, water and power shut-offs are</span></label></li>
+          <li><label><input type="checkbox" data-id="car"><span>Car ready: new wiper blades, working headlights</span></label></li>
+        </ul>
+      </div>
+
+      <div class="check-group">
+        <h3>Check your house</h3>
+        <ul>
+          <li><label><input type="checkbox" data-id="gutters"><span>Cleared gutters, downspouts and nearby storm drains</span></label></li>
+          <li><label><input type="checkbox" data-id="roof"><span>Fixed roof leaks</span></label></li>
+          <li><label><input type="checkbox" data-id="trees"><span>Had weak trees inspected</span></label></li>
+          <li><label><input type="checkbox" data-id="bins"><span>Bring trash bins in before storms</span></label></li>
+          <li><label><input type="checkbox" data-id="sandbags"><span>Picked up sandbags and know where they go</span></label></li>
+        </ul>
+      </div>
+
+      <div class="check-group">
+        <h3>Build a supply kit</h3>
+        <p class="note">Enough for up to 10 days.</p>
+        <ul>
+          <li><label><input type="checkbox" data-id="food"><span>Food, water and medications</span></label></li>
+          <li><label><input type="checkbox" data-id="light"><span>Flashlights and extra batteries</span></label></li>
+          <li><label><input type="checkbox" data-id="firstaid"><span>First aid kit</span></label></li>
+          <li><label><input type="checkbox" data-id="power"><span>Phone chargers and power banks</span></label></li>
+          <li><label><input type="checkbox" data-id="radio"><span>Battery or hand-crank radio</span></label></li>
+          <li><label><input type="checkbox" data-id="docs"><span>Copies of IDs, insurance, important documents and emergency contacts</span></label></li>
+          <li><label><input type="checkbox" data-id="clothes"><span>Warm clothes, rain gear and sturdy shoes</span></label></li>
+          <li><label><input type="checkbox" data-id="cash"><span>Cash in small bills and coins</span></label></li>
+          <li><label><input type="checkbox" data-id="tools"><span>Wrench, duct tape, gloves, fire extinguisher, whistle</span></label></li>
+          <li><label><input type="checkbox" data-id="hygiene"><span>Sanitation and hygiene supplies</span></label></li>
+          <li><label><input type="checkbox" data-id="pets"><span>Pet food, medications, leash and waste bags</span></label></li>
+        </ul>
+      </div>
+    </div>
+    <div class="checklist-actions">
+      <button type="button" class="button button-secondary button-small" id="print-btn">Print checklist</button>
+      <button type="button" class="button button-secondary button-small" id="reset-btn">Clear my checkmarks</button>
+      <a class="button button-secondary button-small" href="https://drive.google.com/file/d/15bZp_nqrFdwOSPvvZsNTrGPxllFwG_Pb/view?usp=drive_link" target="_blank" rel="noopener">County checklist (PDF) ↗</a>
+    </div>
+  </section>
+
+  <!-- LEVELS -->
+  <section aria-labelledby="levels-title" id="levels">
+    <div class="section-head">
+      <p class="eyebrow">Know the levels</p>
+      <h2 id="levels-title">What the alerts mean</h2>
+      <p>Before each storm, Public Works forecasts a <strong>debris flow phase</strong> for the burn area. It starts tracking a storm 36–48 hours out and issues the phase about 24 hours before the rain. Debris flows are still hard to predict, so treat the phase as a guide, not a promise.</p>
+    </div>
+
+    <div class="phase-scale">
+      <div class="phase">
+        <div class="meter"></div>
+        <h3>No Phase</h3>
+        <p class="rain">Light rain</p>
+        <p>Little debris expected beyond normal. Homes already told to be ready with any rain should still be ready.</p>
+      </div>
+      <div class="phase">
+        <div class="meter"></div>
+        <h3>Phase I</h3>
+        <p class="rain">Light to moderate rain</p>
+        <p>Small, isolated mud and debris flows at certain spots. Some streets flooded or partly blocked. A few homes may be affected.</p>
+      </div>
+      <div class="phase">
+        <div class="meter"></div>
+        <h3>Phase II</h3>
+        <p class="rain">Moderate to heavy rain</p>
+        <p>Mud and debris flows in more places. Several streets may be completely blocked. Some homes affected, depending on location.</p>
+      </div>
+      <div class="phase">
+        <div class="meter"></div>
+        <h3>Phase III</h3>
+        <p class="rain">Heavy rain</p>
+        <p>Large, widespread mud and debris flows. Many streets blocked and unsafe. Many homes could be affected. Extreme caution below canyons.</p>
+      </div>
+    </div>
+    <div class="wide-note" style="margin-top:24px">
+      <div style="width:100%">
+        <h3>Is your street at risk?</h3>
+        <p style="margin-top:4px">The phases above describe how big a storm is expected to be. This County map shows which streets and areas in the burn area are at risk at each phase.</p>
+        <div class="button-row" style="margin-top:12px">
+          <a class="button button-primary" href="https://lacounty.maps.arcgis.com/apps/instant/sidebar/index.html?appid=4df45eac29214cbcb75e7b6d0c85e263&viewer=Post-Fire_Debris_Flow_Hazards_Map" target="_blank" rel="noopener">Mud and debris flow hazard map ↗</a>
+          <a class="button button-secondary" href="https://dpw.lacounty.gov/wrd/fire" target="_blank" rel="noopener">This storm's forecast phase ↗</a>
+        </div>
+        <p class="fine" style="margin-top:8px">Questions about a specific property? Call a Public Works engineer at <a href="tel:+18009330930" target="_blank" rel="noopener">(800) 933-0930</a>.</p>
+      </div>
+    </div>
+    <p class="tip-line">The higher the phase, the more homes are at risk. Sheriff's evacuation warnings and orders are separate, and they're what tell you to get ready or to leave:</p>
+
+    <div class="info-grid">
+      <div class="info-card warning">
+        <h3>Evacuation Warning</h3>
+        <p>Be ready to leave. If you need extra time, have pets or medical needs, leave now.</p>
+      </div>
+      <div class="info-card order">
+        <h3>Evacuation Order</h3>
+        <p>Leave now. Don't wait to see the storm. If you're in danger, call 911.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- DURING -->
+  <section aria-labelledby="during-title" id="during">
+    <div class="section-head">
+      <p class="eyebrow">When the rain comes</p>
+      <h2 id="during-title">During a storm</h2>
+      <p>Streets are part of the drainage system. Expect water, mud and rocks to travel down them fast.</p>
+    </div>
+    <div class="do-dont">
+      <div class="panel do">
+        <h3>Do</h3>
+        <ul>
+          <li>Follow official alerts and leave when you're told to.</li>
+          <li>Watch for mud and debris flows. If you see rising water or moving mud, <strong>move to higher ground</strong>.</li>
+          <li>Near the burn area: sandbag entry points, board up windows, and direct flows toward the street.</li>
+          <li>Check on neighbors, older adults and anyone who may need help.</li>
+        </ul>
+      </div>
+      <div class="panel dont">
+        <h3>Don't</h3>
+        <ul>
+          <li>Never drive or walk through flooded roads, or through ponded or fast-moving water.</li>
+          <li>Never drive around barricades.</li>
+          <li>Avoid mountain and canyon roads, which can be hit by mudslides.</li>
+          <li>Stay away from downed power lines and flooded areas.</li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- CAPTAINS -->
+  <section aria-labelledby="captains-title" id="captains">
+    <div class="captain-box">
+      <div class="section-head">
+        <p class="eyebrow">For neighborhood captains</p>
+        <h2 id="captains-title">How you can help your Altagether zone</h2>
+        <p>You don't need to be an expert. Point people to the right place and look out for the neighbors who need it most.</p>
+      </div>
+      <div class="captain-grid">
+        <div class="captain-item">
+          <h3>Get your neighbors signed up</h3>
+          <p>The single most useful thing you can do. Send the <a href="#signup">alert sign-up message</a> to your block's group chat or email list.</p>
+        </div>
+        <div class="captain-item">
+          <h3>Check on people who need extra help</h3>
+          <p>Older adults, people with disabilities or medical needs, and households without a car may need help getting sandbags or leaving early.</p>
+        </div>
+        <div class="captain-item">
+          <h3>Worried about a specific property?</h3>
+          <p>Anyone near a hillside or the burn area can call a Public Works engineer for advice about their property: <a href="tel:+18009330930">(800) 933-0930</a>.</p>
+        </div>
+        <div class="captain-item">
+          <h3>Flooding, a blocked drain or debris in the road?</h3>
+          <p>Report it to Public Works 24/7 dispatch: <a href="tel:+18006754357">1-800-675-4357</a>. The Works app also takes reports.</p>
+        </div>
+        <div class="captain-item">
+          <h3>Someone unhoused needs shelter?</h3>
+          <p>Call <a href="tel:211">2-1-1</a>. County outreach teams are connecting unhoused neighbors to safe, warm shelter ahead of storms.</p>
+        </div>
+        <div class="captain-item">
+          <h3>Hand out the County's flyers</h3>
+          <p>The <a href="#downloads">downloads below</a> are ready to forward or print for neighbors who aren't online much.</p>
+        </div>
+      </div>
+      <div class="captain-actions">
+        <button type="button" class="button button-highlight" id="copy-link-btn">Copy link to this page</button>
+        <span class="copy-status" id="copy-link-status" role="status" aria-live="polite"></span>
+      </div>
+    </div>
+  </section>
+
+  <!-- DOWNLOADS -->
+  <section aria-labelledby="downloads-title" id="downloads">
+    <div class="section-head">
+      <p class="eyebrow">From LA County</p>
+      <h2 id="downloads-title">Download the County's handouts</h2>
+      <p>Official PDFs from LA County to forward, print or post.</p>
+    </div>
+    <div class="downloads">
+      <a class="download" href="https://drive.google.com/file/d/1OJvB289RW9HjSNbp1SgLR6IuMrb3fQpZ/view?usp=drive_link" target="_blank" rel="noopener">
+        <span class="file-icon">PDF</span>
+        <span><strong>Storm Preparedness Fact Sheet</strong><span class="desc">What El Niño could mean, what the County is doing, and what you can do</span></span>
+      </a>
+      <a class="download" href="https://drive.google.com/file/d/1Z97Oyo4dhQ6Vm5ShvgpOv8nzosvuOg-o/view?usp=drive_link" target="_blank" rel="noopener">
+        <span class="file-icon">PDF</span>
+        <span><strong>Frequently Asked Questions</strong><span class="desc">El Niño, alerts, flood insurance, burn-area prep and more</span></span>
+      </a>
+      <a class="download" href="https://drive.google.com/file/d/1Izq7V7sEYn4rHky61jQ4jSZBhAaBRTes/view?usp=drive_link" target="_blank" rel="noopener">
+        <span class="file-icon">PDF</span>
+        <span><strong>Sandbag Pickup Locations</strong><span class="desc">Altadena and Malibu filled-sandbag sites, with a QR code for more</span></span>
+      </a>
+      <a class="download" href="https://drive.google.com/file/d/15bZp_nqrFdwOSPvvZsNTrGPxllFwG_Pb/view?usp=drive_link" target="_blank" rel="noopener">
+        <span class="file-icon">PDF</span>
+        <span><strong>Storm Season Checklist Guide</strong><span class="desc">One-page checklist: supply kit, plan, house, sandbags, insurance</span></span>
+      </a>
+    </div>
+  </section>
+
+  <!-- PHONES -->
+  <section aria-labelledby="phones-title" id="phones">
+    <div class="section-head">
+      <p class="eyebrow">Save these</p>
+      <h2 id="phones-title">Key phone numbers</h2>
+    </div>
+    <div class="phones">
+      <a class="phone urgent" href="tel:911">
+        <span class="num">911</span>
+        <span class="who">Emergencies</span>
+        <span class="when">Anyone in danger, right now</span>
+      </a>
+      <a class="phone" href="tel:+18006754357">
+        <span class="num">1-800-675-4357</span>
+        <span class="who">Public Works, 24/7</span>
+        <span class="when">Flooding, blocked drains, road debris, sandbag questions</span>
+      </a>
+      <a class="phone" href="tel:+18009330930">
+        <span class="num">(800) 933-0930</span>
+        <span class="who">Public Works engineer</span>
+        <span class="when">Mud and debris flow advice for your property</span>
+      </a>
+      <a class="phone" href="tel:211">
+        <span class="num">2-1-1</span>
+        <span class="who">LA County services</span>
+        <span class="when">Shelter for unhoused neighbors and other help</span>
+      </a>
+    </div>
+  </section>
+
+  <!-- MORE -->
+  <section aria-labelledby="more-title">
+    <div class="section-head">
+      <h2 id="more-title">More County tools</h2>
+    </div>
+    <ul class="links">
+      <li><a href="https://ready.lacounty.gov/rain" target="_blank" rel="noopener">Ready LA County: rain ↗</a><span>The County's storm prep hub, with mudflow and debris forecast info</span></li>
+      <li><a href="https://dpw.lacounty.gov/wrd/fire" target="_blank" rel="noopener">Current debris flow forecast ↗</a><span>Where Public Works posts each storm's debris flow phase</span></li>
+      <li><a href="https://lacounty.maps.arcgis.com/apps/instant/sidebar/index.html?appid=4df45eac29214cbcb75e7b6d0c85e263&viewer=Post-Fire_Debris_Flow_Hazards_Map" target="_blank" rel="noopener">Mud and debris flow hazard map ↗</a><span>See whether your street is in a debris flow area</span></li>
+      <li><a href="https://pw.lacounty.gov/go/hazardsmap" target="_blank" rel="noopener">Public Works hazards map ↗</a><span>Road closures, weather warnings and power shutoffs</span></li>
+      <li><a href="https://dpw.lacounty.gov/wrd/rainfall/" target="_blank" rel="noopener">Live rainfall totals ↗</a><span>Rain gauges across the County during a storm</span></li>
+      <li><a href="https://lacounty.gov/emergency/" target="_blank" rel="noopener">LA County emergency updates ↗</a><span>Latest County notices about current warnings and orders</span></li>
+    </ul>
+  </section>
+
+</main>
+
+<dialog class="lightbox" id="lightbox" aria-labelledby="lightbox-title">
+  <div class="lightbox-inner">
+    <div class="lightbox-bar">
+      <h3 id="lightbox-title"></h3>
+      <button type="button" class="button button-primary button-small" id="lightbox-close">Close ✕</button>
+    </div>
+    <div class="lightbox-img"><img id="lightbox-img" src="" alt=""></div>
+  </div>
+</dialog>
+
+<footer>
+  Put together by Altagether for Altadena neighbors. This page covers Altadena only. Information comes from the County of Los Angeles; Altagether doesn't make or check County data. In an emergency, call 911.
+</footer>
+
+<script>
+  /* ---------- Live evacuation status (County zones in Altadena) ---------- */
+  (function () {
+    var SERVICE = 'https://services.arcgis.com/RmCCgQtiZLDCtblq/arcgis/rest/services/Public_Emergency_Map_GENASYS_Alert_Warning_Area/FeatureServer/0/query';
+    var WHERE_ALD = "ActiveStat = 'Active' AND zone_id LIKE '%-ALD-%'";
+    var WHERE_OUTSIDE = "ActiveStat = 'Active' AND zone_id NOT LIKE '%-ALD-%'";
+    var OUTSIDE_BOX = '-118.185,34.165,-118.10,34.23';
+    var REFRESH_MS = 5 * 60 * 1000;
+    var FIELDS = 'zone_id,AlertReason,AlertMessage,known_as,last_update,url';
+
+    var box = document.getElementById('now');
+    var titleEl = document.getElementById('status-title');
+    var asofEl = document.getElementById('status-asof');
+    var bodyEl = document.getElementById('status-body');
+
+    var RANK = { 'Evacuation Order': 0, 'Shelter In Place': 1, 'Evacuation Warning': 2, 'Advisory': 3 };
+
+    function esc(s) {
+      return String(s == null ? '' : s).replace(/[&<>"']/g, function (c) {
+        return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c];
+      });
+    }
+    function shortZone(id) { return String(id || '').replace(/^US-CA-XLA-/, ''); }
+    function isAltadena(id) { return /-ALD-/.test(id || ''); }
+    function fmtTime(ms) {
+      try {
+        return new Date(ms).toLocaleString('en-US', {
+          weekday: 'short', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit',
+          timeZone: 'America/Los_Angeles'
+        });
+      } catch (e) { return new Date(ms).toString(); }
+    }
+    function plural(n, word) { return n + ' ' + word + (n === 1 ? '' : 's'); }
+
+    function zonesFrom(features) {
+      return (features || []).map(function (f) { return f.attributes || {}; })
+        .filter(function (a) { return a.zone_id; });
+    }
+
+    function chip(z, cls) {
+      var href = z.url && /^https:\/\//.test(z.url) ? z.url : 'https://protect.genasys.com/zones/' + encodeURIComponent(z.zone_id);
+      var known = z.known_as && String(z.known_as).trim();
+      var label = shortZone(z.zone_id) + (known ? ' · ' + known : '');
+      return '<li><a class="' + cls + '" href="' + esc(href) + '" target="_blank" rel="noopener">' + esc(label) + ' ↗</a></li>';
+    }
+
+    function outsideHtml(features) {
+      var seen = {};
+      var list = zonesFrom(features).filter(function (z) {
+        if (isAltadena(z.zone_id) || seen[z.zone_id]) return false;
+        seen[z.zone_id] = true;
+        return true;
+      }).sort(function (a, b) {
+        return shortZone(a.zone_id).localeCompare(shortZone(b.zone_id));
+      });
+      if (!list.length) return '';
+      var html = '<details><summary>Also active right next to Altadena (' + list.length + ')</summary><ul class="zone-list">';
+      list.forEach(function (z) { html += chip(z, 'is-outside'); });
+      return html + '</ul></details>';
+    }
+
+    function render(aldFeatures, outsideFeatures) {
+      var zones = zonesFrom(aldFeatures).filter(function (z) { return isAltadena(z.zone_id); });
+      var checked = 'Checked ' + fmtTime(Date.now());
+      var nearby = outsideHtml(outsideFeatures);
+
+      if (!zones.length) {
+        box.setAttribute('data-level', 'clear');
+        titleEl.textContent = 'No County evacuation warnings or orders in Altadena right now.';
+        asofEl.textContent = checked;
+        bodyEl.innerHTML = '<p>No County evacuation zone in Altadena has an active warning or order right now. Conditions can change fast during a storm, so stay signed up for alerts.</p>' + nearby;
+        return;
+      }
+
+      var groups = {};
+      var latest = 0;
+      zones.forEach(function (z) {
+        var r = z.AlertReason || 'Alert';
+        (groups[r] = groups[r] || []).push(z);
+        if (z.last_update > latest) latest = z.last_update;
+      });
+      var reasons = Object.keys(groups).sort(function (a, b) {
+        return (RANK[a] == null ? 9 : RANK[a]) - (RANK[b] == null ? 9 : RANK[b]);
+      });
+
+      var hasOrder = !!groups['Evacuation Order'];
+      box.setAttribute('data-level', hasOrder ? 'order' : 'warning');
+
+      var summary = reasons.map(function (r, i) {
+        var n = groups[r].length;
+        return (i === 0 ? plural(n, 'County evacuation zone') : String(n)) + ' under ' + r;
+      });
+      titleEl.textContent = 'Altadena: ' + summary.join(' · ');
+      asofEl.textContent = (latest ? 'County update ' + fmtTime(latest) + ' · ' : '') + checked;
+
+      var html = '';
+      reasons.forEach(function (r) {
+        var list = groups[r].slice().sort(function (a, b) {
+          return shortZone(a.zone_id).localeCompare(shortZone(b.zone_id));
+        });
+        var cls = r === 'Evacuation Order' ? 'is-order' : (r === 'Evacuation Warning' ? 'is-warning' : '');
+        html += '<div class="zone-group"><h3>' + esc(r) + '</h3><ul class="zone-list">';
+        list.forEach(function (z) { html += chip(z, cls); });
+        html += '</ul></div>';
+      });
+
+      var msgs = [];
+      zones.forEach(function (z) {
+        var m = (z.AlertMessage || '').trim();
+        if (m && msgs.indexOf(m) === -1) msgs.push(m);
+      });
+      if (msgs.length) {
+        html += '<details><summary>Read the official message' + (msgs.length > 1 ? 's' : '') + '</summary>' +
+          msgs.slice(0, 4).map(function (m) { return '<blockquote>' + esc(m) + '</blockquote>'; }).join('') +
+          '</details>';
+      }
+      html += '<p style="margin-top:14px;font-size:15px">County zone IDs starting with <strong>ALD</strong> are in Altadena. Not sure which County zone you’re in? Look up your address on Genasys Protect.</p>';
+      if (hasOrder) {
+        html = '<p><strong>If your address is in a County evacuation zone under an Order, leave now.</strong></p>' + html;
+      } else {
+        html = '<p><strong>Evacuation Warning means be ready to leave.</strong> If you need extra time, or have pets or medical needs, leave now.</p>' + html;
+      }
+      bodyEl.innerHTML = html + nearby;
+    }
+
+    function fail() {
+      box.setAttribute('data-level', 'error');
+      titleEl.textContent = "Couldn't load live status right now";
+      asofEl.textContent = 'Tried ' + fmtTime(Date.now());
+      bodyEl.innerHTML = '<p>Look up your County evacuation zone on <a href="https://protect.genasys.com" target="_blank" rel="noopener">Genasys Protect</a>, or use the <a href="#map">County map</a> below.</p>';
+    }
+
+    function query(params) {
+      return fetch(SERVICE + '?' + new URLSearchParams(params).toString(), { cache: 'no-store' })
+        .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+        .then(function (data) {
+          if (!data || data.error || !Array.isArray(data.features)) throw new Error('bad data');
+          return data.features;
+        });
+    }
+
+    function load() {
+      var ald = query({
+        where: WHERE_ALD,
+        outFields: FIELDS,
+        returnGeometry: 'false',
+        f: 'json'
+      });
+      // Nearby zones are optional. A failure here must not turn the banner gray.
+      var outside = query({
+        where: WHERE_OUTSIDE,
+        geometry: OUTSIDE_BOX,
+        geometryType: 'esriGeometryEnvelope',
+        inSR: '4326',
+        spatialRel: 'esriSpatialRelIntersects',
+        outFields: FIELDS,
+        returnGeometry: 'false',
+        f: 'json'
+      }).catch(function () { return []; });
+
+      Promise.all([ald, outside])
+        .then(function (results) { render(results[0], results[1]); })
+        .catch(fail);
+    }
+
+    load();
+    setInterval(load, REFRESH_MS);
+  })();
+
+  /* ---------- Copy helpers ---------- */
+  function copyText(text, statusEl, okMsg, failMsg) {
+    function fallback() {
+      var ta = document.createElement('textarea');
+      ta.value = text;
+      ta.setAttribute('readonly', '');
+      ta.style.position = 'absolute';
+      ta.style.left = '-9999px';
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    }
+    var done = function () { statusEl.textContent = okMsg; };
+    var failed = function () { statusEl.textContent = failMsg; };
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(text).then(done, function () { fallback() ? done() : failed(); });
+    } else {
+      fallback() ? done() : failed();
+    }
+  }
+
+  (function () {
+    var message =
+      "Storm season heads-up for Altadena: please sign up for both LA County alerts, using your property's address.\n\n" +
+      "1. Alert LA County (emergency alerts about wildfires, evacuations and other emergencies, by phone, text or email): https://alert.lacounty.gov\n\n" +
+      "2. Debris flow forecast (email from LA County Public Works before storms): https://dpw.lacounty.gov/wrd/fire (open e-Notify, then check \"Debris and Mudflow Forecast\")\n\n" +
+      "Look up your County evacuation zone anytime at https://protect.genasys.com\n\n" +
+      "Sandbags: 252 Mountain View St., Altadena (entrance on Figueroa Drive). Self-serve during daylight hours, limit 25 per household. Pre-filled bags may be available, but aren't guaranteed. Bring a shovel.";
+
+    document.getElementById('copy-btn').addEventListener('click', function () {
+      copyText(message, document.getElementById('copy-status'),
+        'Copied. Paste it into a text or email.',
+        "Couldn't copy automatically. Select the sign-up links above to share them.");
+    });
+
+    document.getElementById('copy-link-btn').addEventListener('click', function () {
+      copyText(location.href.split('#')[0], document.getElementById('copy-link-status'),
+        'Link copied. Paste it anywhere.',
+        "Couldn't copy automatically. Copy the address from your browser's address bar.");
+    });
+  })();
+
+  /* ---------- Map tap-to-use cover ---------- */
+  (function () {
+    var frame = document.querySelector('.map-frame');
+    var cover = document.getElementById('map-cover');
+    cover.addEventListener('click', function () { frame.classList.add('is-active'); });
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        entries.forEach(function (e) { if (!e.isIntersecting) frame.classList.remove('is-active'); });
+      }).observe(frame);
+    }
+  })();
+
+  /* ---------- Jump nav "more" fade ---------- */
+  (function () {
+    var nav = document.querySelector('.jump-nav');
+    var list = nav.querySelector('ul');
+    function update() {
+      var more = list.scrollWidth - list.clientWidth - list.scrollLeft > 4;
+      nav.style.setProperty('--fade', more ? '1' : '0');
+    }
+    list.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
+  })();
+
+  /* ---------- Sandbag drawing lightbox ---------- */
+  (function () {
+    var dlg = document.getElementById('lightbox');
+    var img = document.getElementById('lightbox-img');
+    var title = document.getElementById('lightbox-title');
+    var canDialog = typeof dlg.showModal === 'function';
+    document.querySelectorAll('.zoom').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var src = btn.getAttribute('data-src');
+        var step = btn.closest('.step');
+        var h = step ? step.querySelector('h4') : null;
+        if (!canDialog) { window.open(src, '_blank'); return; }
+        img.src = src;
+        img.alt = btn.querySelector('img').alt;
+        title.textContent = h ? h.textContent : 'Sandbag drawing';
+        dlg.showModal();
+      });
+    });
+    document.getElementById('lightbox-close').addEventListener('click', function () { dlg.close(); });
+    dlg.addEventListener('click', function (e) { if (e.target === dlg) dlg.close(); });
+  })();
+
+  /* ---------- Checklist ---------- */
+  (function () {
+    var KEY = 'altagether-storm-checklist-v1';
+    var boxes = Array.prototype.slice.call(document.querySelectorAll('#check-grid input[type=checkbox]'));
+    var fill = document.getElementById('progress-fill');
+    var text = document.getElementById('progress-text');
+
+    var saved = {};
+    try { saved = JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { saved = {}; }
+
+    function update() {
+      var done = boxes.filter(function (b) { return b.checked; }).length;
+      text.textContent = done + ' of ' + boxes.length;
+      fill.style.width = (boxes.length ? (done / boxes.length) * 100 : 0) + '%';
+    }
+    function save() {
+      var state = {};
+      boxes.forEach(function (b) { if (b.checked) state[b.dataset.id] = true; });
+      try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) { /* storage unavailable */ }
+    }
+
+    boxes.forEach(function (b) {
+      b.checked = !!saved[b.dataset.id];
+      b.addEventListener('change', function () { save(); update(); });
+    });
+    update();
+
+    document.getElementById('reset-btn').addEventListener('click', function () {
+      boxes.forEach(function (b) { b.checked = false; });
+      save(); update();
+    });
+    document.getElementById('print-btn').addEventListener('click', function () {
+      document.body.classList.add('print-checklist');
+      window.print();
+      setTimeout(function () { document.body.classList.remove('print-checklist'); }, 1000);
+    });
+    window.addEventListener('afterprint', function () { document.body.classList.remove('print-checklist'); });
+  })();
+</script>
+
+</body>
+</html>
